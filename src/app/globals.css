@@ -3,20 +3,121 @@
 @theme inline { --color-background: var(--background); --color-foreground: var(--foreground); --font-sans: Arial, Helvetica, sans-serif; }
 html { -webkit-text-size-adjust: 100%; }
 body { background: #1c1e2b; color: #fff; font-family: Arial, Helvetica, sans-serif; -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; }
-.splash { position:absolute; inset:0; z-index:20; min-height:100dvh; background:#1c1e2b; display:flex; align-items:center; justify-content:center; pointer-events:none; animation:splash-out 1.7s ease forwards; }
-.splash-wordmark { transform:translateY(-5vh); opacity:0; animation:wordmark-in .12s ease .78s forwards; }
-.splash-wordmark > span { font-size:clamp(36px, 10.7vw, 43px); font-weight:800; letter-spacing:-2.5px; line-height:1; }
-.splash-underline { display:flex; gap:5px; margin-top:6px; overflow:hidden; width:0; animation:underline-in .5s ease .85s forwards; }
-.splash-underline i { flex:none; display:block; width:17px; height:2px; transform:skewX(-35deg); background:#64dfaa; }
+.splash { position:absolute; inset:0; z-index:20; min-height:100dvh; pointer-events:none; animation:splash-done 0s linear 2.067s forwards; }
+.splash-wordmark { position:absolute; left:50%; top:47.5%; width:max-content; translate:-50% -50%; animation:wordmark-out 0.183s linear 1.883s both; }
+.splash-name { display:flex; font-size:clamp(40px, 12.55vw, 54px); font-weight:800; letter-spacing:-2.5px; line-height:1; }
+.splash-name b { display:inline-block; font-weight:inherit; opacity:0; animation:letter-in 0.400s linear both; }
+.splash-name b:nth-child(1) { animation-delay:0.017s; }
+.splash-name b:nth-child(2) { animation-delay:0.050s; }
+.splash-name b:nth-child(3) { animation-delay:0.083s; }
+.splash-name b:nth-child(4) { animation-delay:0.133s; }
+.splash-name b:nth-child(5) { animation-delay:0.167s; }
+.splash-name b:nth-child(6) { animation-delay:0.217s; }
+.splash-name b:nth-child(7) { animation-delay:0.267s; }
+.splash-name b:nth-child(8) { animation-delay:0.317s; }
+.splash-underline { display:flex; gap:2.2vw; width:max-content; margin-top:4px; animation:underline-draw 1.883s linear both; }
+.splash-underline i { flex:none; display:block; width:4.43vw; max-width:19px; height:2px; transform:skewX(-35deg); background:#64dfaa; }
 .splash-underline i:nth-child(2){background:#60d5be}.splash-underline i:nth-child(3){background:#58bbd4}.splash-underline i:nth-child(4){background:#5596e7}.splash-underline i:nth-child(5){background:#685cf5}.splash-underline i:nth-child(6){background:#ab4df4}.splash-underline i:nth-child(7){background:#d343ee}
-@keyframes wordmark-in { to { opacity:1; } }
-@keyframes underline-in { to { width:100%; } }
-@keyframes splash-out { 0%, 72% {opacity:1} 100% {opacity:0; visibility:hidden} }
-@keyframes home-fade-in { from {opacity:0} to {opacity:1} }
-@keyframes swoosh-arrive { from { transform:translateX(100%); } to { transform:translateX(0); } }
+@keyframes splash-done { to { visibility:hidden; } }
+@keyframes letter-in {
+  0% { opacity:0; transform:translateY(3px) rotate(70deg) scale(.3); }
+  25% { opacity:.45; transform:translateY(2px) rotate(32deg) scale(.7); }
+  55% { opacity:.95; transform:translateY(-2px) rotate(-7deg) scale(1.06); }
+  78% { opacity:1; transform:translateY(1px) rotate(3deg) scale(.99); }
+  100% { opacity:1; transform:none; }
+}
+@keyframes underline-draw {
+  0.00% { clip-path:inset(-2px 100% -2px -4px); }
+  0.88% { clip-path:inset(-2px 100% -2px -4px); }
+  30.09% { clip-path:inset(-2px 0% -2px -4px); }
+  32.65% { clip-path:inset(-2px 0% -2px -4px); }
+  32.74% { clip-path:inset(-2px 100% -2px -4px); }
+  38.94% { clip-path:inset(-2px 100% -2px -4px); }
+  88.50% { clip-path:inset(-2px 0% -2px -4px); }
+  100.00% { clip-path:inset(-2px 0% -2px -4px); }
+}
+@keyframes wordmark-out {
+  0.00% { transform:translateX(0px); opacity:1; }
+  9.09% { transform:translateX(-7px); opacity:0.81; }
+  27.27% { transform:translateX(-17px); opacity:0.74; }
+  45.45% { transform:translateX(-42px); opacity:0.55; }
+  63.64% { transform:translateX(-66px); opacity:0.3; }
+  100.00% { transform:translateX(-90px); opacity:0; }
+}
+@keyframes home-slide-in {
+  0.00% { translate:110px 0; opacity:0; }
+  3.85% { translate:90px 0; opacity:0.09; }
+  7.69% { translate:80px 0; opacity:0.13; }
+  11.54% { translate:54px 0; opacity:0.18; }
+  15.38% { translate:31px 0; opacity:0.23; }
+  19.23% { translate:21px 0; opacity:0.27; }
+  26.92% { translate:12px 0; opacity:0.38; }
+  34.62% { translate:8px 0; opacity:0.49; }
+  42.31% { translate:5px 0; opacity:0.61; }
+  50.00% { translate:3px 0; opacity:0.73; }
+  61.54% { translate:1px 0; opacity:0.9; }
+  73.08% { translate:0px 0; opacity:0.96; }
+  100.00% { translate:0px 0; opacity:1; }
+}
+@keyframes home-art-in {
+  0.00% { opacity:0.00; }
+  3.85% { opacity:0.14; }
+  7.69% { opacity:0.20; }
+  11.54% { opacity:0.27; }
+  15.38% { opacity:0.35; }
+  19.23% { opacity:0.41; }
+  26.92% { opacity:0.57; }
+  34.62% { opacity:0.73; }
+  42.31% { opacity:0.92; }
+  50.00% { opacity:1.00; }
+  61.54% { opacity:1.00; }
+  73.08% { opacity:1.00; }
+  100.00% { opacity:1.00; }
+}
+.splash-lines { position:absolute; inset:0; width:100%; height:100%; fill:none; stroke-linecap:round; }
+.splash-lines path { stroke-dasharray:1376 2752; opacity:0; animation:splash-line .617s linear both; }
+@keyframes splash-line {
+  0.00% { stroke-dashoffset:1316; stroke-width:101; opacity:0; }
+  5.41% { stroke-dashoffset:1296; stroke-width:101; opacity:0.15; }
+  8.11% { stroke-dashoffset:1276; stroke-width:101; opacity:0.28; }
+  10.81% { stroke-dashoffset:1251; stroke-width:101; opacity:0.44; }
+  13.51% { stroke-dashoffset:1231; stroke-width:101; opacity:0.57; }
+  16.22% { stroke-dashoffset:1209; stroke-width:101; opacity:0.71; }
+  18.92% { stroke-dashoffset:1184; stroke-width:101; opacity:0.83; }
+  21.62% { stroke-dashoffset:1157; stroke-width:101; opacity:0.94; }
+  24.32% { stroke-dashoffset:1128; stroke-width:101; opacity:1; }
+  27.03% { stroke-dashoffset:1098; stroke-width:101; opacity:1; }
+  29.73% { stroke-dashoffset:1065; stroke-width:101; opacity:1; }
+  32.43% { stroke-dashoffset:1026; stroke-width:101; opacity:1; }
+  35.14% { stroke-dashoffset:990; stroke-width:101; opacity:1; }
+  37.84% { stroke-dashoffset:946; stroke-width:101; opacity:1; }
+  40.54% { stroke-dashoffset:900; stroke-width:101; opacity:1; }
+  43.24% { stroke-dashoffset:852; stroke-width:101; opacity:1; }
+  45.95% { stroke-dashoffset:798; stroke-width:101; opacity:1; }
+  48.65% { stroke-dashoffset:741; stroke-width:101; opacity:1; }
+  51.35% { stroke-dashoffset:679; stroke-width:101; opacity:1; }
+  54.05% { stroke-dashoffset:621; stroke-width:101; opacity:1; }
+  56.76% { stroke-dashoffset:561; stroke-width:101; opacity:1; }
+  59.46% { stroke-dashoffset:491; stroke-width:98; opacity:1; }
+  62.16% { stroke-dashoffset:420; stroke-width:90; opacity:1; }
+  64.86% { stroke-dashoffset:359; stroke-width:85; opacity:1; }
+  67.57% { stroke-dashoffset:298; stroke-width:78; opacity:1; }
+  70.27% { stroke-dashoffset:247; stroke-width:70; opacity:1; }
+  72.97% { stroke-dashoffset:201; stroke-width:66; opacity:1; }
+  75.68% { stroke-dashoffset:161; stroke-width:58; opacity:1; }
+  78.38% { stroke-dashoffset:126; stroke-width:50; opacity:1; }
+  81.08% { stroke-dashoffset:100; stroke-width:46; opacity:1; }
+  83.78% { stroke-dashoffset:77; stroke-width:38; opacity:1; }
+  86.49% { stroke-dashoffset:63; stroke-width:31; opacity:1; }
+  89.19% { stroke-dashoffset:49; stroke-width:25; opacity:1; }
+  91.89% { stroke-dashoffset:36; stroke-width:18; opacity:1; }
+  94.59% { stroke-dashoffset:21; stroke-width:12; opacity:1; }
+  97.30% { stroke-dashoffset:0; stroke-width:4; opacity:1; }
+  100.00% { stroke-dashoffset:0; stroke-width:0; opacity:0; }
+}
 .home-screen { position:relative; width:100%; height:100dvh; overflow:hidden; background:#1c1e2b; }
-.home-art { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; animation:swoosh-arrive .65s cubic-bezier(.22,1,.36,1) 1.12s both; }
-.home-screen > :not(.home-art):not(.dialog-overlay) { animation:home-fade-in .5s ease 1.25s both; }
+.home-art { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; animation:home-art-in 0.867s linear 1.867s both; }
+.home-screen > :not(.home-art):not(.dialog-overlay) { animation:home-slide-in 0.867s linear 1.867s both; }
 .home-brand { position:absolute; top:8.6%; left:3.7%; }
 .home-brand h1 { font-size:clamp(36px, 10.7vw, 43px); font-weight:800; letter-spacing:-2.5px; line-height:1; }
 .brand-dashes { display:flex; gap:5px; margin-top:6px; }
