@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import OfflineView from "@/components/OfflineView";
 
 export const metadata: Metadata = {
-  title: "GoShortly — Offline",
+  title: "GoShorty — Offline",
   description: "You are offline.",
   robots: { index: false },
 };

@@ -1,20 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import PwaRegister from "@/components/PwaRegister";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-const APP_NAME = "GoShortly";
-const THEME_COLOR = "#7B5CFA";
+const APP_NAME = "GoShorty";
+const THEME_COLOR = "#1C1E2B";
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3001";
 
 export const metadata: Metadata = {
@@ -23,7 +12,7 @@ export const metadata: Metadata = {
     default: APP_NAME,
     template: `%s | ${APP_NAME}`,
   },
-  description: "GoShortly — everything, short and simple.",
+  description: "GoShorty — short links, made simple.",
   applicationName: APP_NAME,
   manifest: "/manifest.json",
   appleWebApp: {
@@ -43,13 +32,13 @@ export const metadata: Metadata = {
     type: "website",
     siteName: APP_NAME,
     title: APP_NAME,
-    description: "GoShortly — everything, short and simple.",
+    description: "GoShorty — short links, made simple.",
     images: [{ url: "/og-image.png", width: 1200, height: 630 }],
   },
   twitter: {
     card: "summary_large_image",
     title: APP_NAME,
-    description: "GoShortly — everything, short and simple.",
+    description: "GoShorty — short links, made simple.",
     images: ["/og-image.png"],
   },
   other: {
@@ -71,7 +60,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className="h-full antialiased"
     >
       <body className="min-h-dvh flex flex-col">
         {children}

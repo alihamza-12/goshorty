@@ -1,5 +1,5 @@
 /*
- * GoShortly service worker.
+ * GoShorty service worker.
  *
  * - Precaches the app shell + offline fallback page.
  * - Navigations: network-first with cache fallback (works offline after 1st visit).
@@ -7,7 +7,7 @@
  * - Push notifications: ready for a future push backend (event handlers stubbed).
  */
 
-const VERSION = "goshortly-v1";
+const VERSION = "goshorty-v3";
 const STATIC_CACHE = `${VERSION}-static`;
 const PAGES_CACHE = `${VERSION}-pages`;
 
@@ -100,7 +100,7 @@ self.addEventListener("fetch", (event) => {
 
 // Push: show a notification when the backend later enables web push.
 self.addEventListener("push", (event) => {
-  let data = { title: "GoShortly", body: "You have a new notification.", url: "/" };
+  let data = { title: "GoShorty", body: "You have a new notification.", url: "/" };
   try {
     if (event.data) data = { ...data, ...event.data.json() };
   } catch {

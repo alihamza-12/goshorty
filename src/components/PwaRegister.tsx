@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 
 /**
- * Registers the GoShortly service worker (/sw.js).
+ * Registers the GoShorty service worker (/sw.js).
  * In dev the worker is a no-op passthrough; in production it serves the
  * full offline/caching worker from service-worker.js (see src/app/sw.js/route.ts).
  */

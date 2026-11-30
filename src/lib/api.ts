@@ -1,5 +1,5 @@
 /**
- * GoShortly API client — mirrors the cuvva frontend httpClient.
+ * GoShorty API client — mirrors the cuvva frontend httpClient.
  *
  * Backend base URL comes from NEXT_PUBLIC_API_BASE_URL
  * (defaults to the Express backend on http://localhost:3000).

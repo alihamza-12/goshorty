@@ -1,14 +1,14 @@
 {
-  "name": "GoShortly",
-  "short_name": "GoShortly",
-  "description": "GoShortly — everything, short and simple.",
+  "name": "GoShorty",
+  "short_name": "GoShorty",
+  "description": "GoShorty — short links, made simple.",
   "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "theme_color": "#7B5CFA",
-  "background_color": "#7B5CFA",
+  "theme_color": "#1C1E2B",
+  "background_color": "#1C1E2B",
   "categories": ["business", "productivity", "utilities"],
   "icons": [
     {
