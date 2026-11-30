@@ -1,0 +1,57 @@
+{
+  "name": "GoShortly",
+  "short_name": "GoShortly",
+  "description": "GoShortly — everything, short and simple.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#7B5CFA",
+  "background_color": "#7B5CFA",
+  "categories": ["business", "productivity", "utilities"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icons/icon-dark-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any",
+      "media": "(prefers-color-scheme: dark)"
+    },
+    {
+      "src": "/icons/icon-dark-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any",
+      "media": "(prefers-color-scheme: dark)"
+    }
+  ],
+  "shortcuts": [
+    { "name": "Home", "url": "/" },
+    { "name": "Offline page", "url": "/offline" }
+  ]
+}
