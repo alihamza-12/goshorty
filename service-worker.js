@@ -7,7 +7,7 @@
  * - Push notifications: ready for a future push backend (event handlers stubbed).
  */
 
-const VERSION = "goshorty-v3";
+const VERSION = "goshorty-v4";
 const STATIC_CACHE = `${VERSION}-static`;
 const PAGES_CACHE = `${VERSION}-pages`;
 

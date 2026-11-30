@@ -14,7 +14,7 @@ export default function HomeScreen() {
   const [reg, setReg] = useState("");
   const [message, setMessage] = useState("");
   return (
-    <main className="home-screen home-fade">
+    <main className="home-screen">
       <svg className="home-art" viewBox="0 0 740 1600" preserveAspectRatio="none" aria-hidden="true">
         <defs><linearGradient id="home-gradient" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#6be1a5"/><stop offset=".38" stopColor="#54b9c5"/><stop offset=".68" stopColor="#4b8cfa"/><stop offset="1" stopColor="#ca35fa"/></linearGradient></defs>
         <path fill="url(#home-gradient)" d="M-30 805 C170 692 428 667 770 696 L770 888 C499 868 257 870 119 951 C43 995 20 1042 69 1095 C130 1164 247 1177 405 1210 C606 1250 729 1306 770 1342 L770 1620 L631 1620 C735 1510 713 1454 588 1411 C451 1364 314 1359 179 1327 C52 1299 -32 1263 -54 1215 C-108 1102 -39 988 -30 805Z"/>
