@@ -1,6 +1,6 @@
 /* Additional screens: scoped separately to leave the home and startup untouched. */
 .flow-page { position:relative; width:100%; max-width:430px; min-height:100dvh; margin:0 auto; overflow:hidden; background:#1c1e2b; color:#fff; }
-.flow-art { position:absolute; inset:0; width:100%; height:100%; min-height:100dvh; pointer-events:none; }
+.flow-art { position:fixed; top:0; left:50%; transform:translateX(-50%); width:100%; max-width:430px; height:100dvh; pointer-events:none; }
 .flow-inner { position:relative; z-index:1; padding:calc(env(safe-area-inset-top) + 45px) 3.8% calc(env(safe-area-inset-bottom) + 30px); }
 .flow-back,.scan-close { width:38px; height:38px; background:#fff; color:#050505; border-radius:50%; display:flex; justify-content:center; align-items:center; }
 .flow-back svg,.scan-close svg { width:23px; height:23px; }
@@ -55,3 +55,8 @@
 .scan-flash { position:absolute; right:7%; width:42px; height:42px; display:flex; align-items:center; justify-content:center; cursor:pointer; }
 .scan-flash svg { width:26px; height:26px; }
 .scan-error { position:absolute; left:6%; right:6%; bottom:23%; padding:8px 10px; border-radius:8px; background:#171621d9; color:#fff; font-size:13px; line-height:1.35; }
+
+/* On forward navigation only the foreground moves; the shared S stays fixed. */
+@keyframes flow-enter { from { opacity:0; transform:translateX(22px); } to { opacity:1; transform:translateX(0); } }
+.flow-enter, .scan-enter > :not(.scan-camera):not(.scan-shade) { animation:flow-enter .25s ease-out both; }
+@media (prefers-reduced-motion:reduce) { .flow-enter, .scan-enter > :not(.scan-camera):not(.scan-shade) { animation:none; } }

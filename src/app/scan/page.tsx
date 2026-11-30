@@ -1,8 +1,10 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useForwardNavigation } from "@/components/AppNavigation";
 
 export default function Scan() {
+ const forward=useForwardNavigation();
  const video=useRef<HTMLVideoElement>(null); const stream=useRef<MediaStream|null>(null);
  const [error,setError]=useState(""); const [ready,setReady]=useState(false); const [torch,setTorch]=useState(false); const [supportsTorch,setSupportsTorch]=useState(false); const [photo,setPhoto]=useState("");
  useEffect(()=>{
@@ -27,7 +29,7 @@ export default function Scan() {
   catch {setError("Unable to change the camera flash on this device.");}
  }
  function capture(){const v=video.current;if(!v||!v.videoWidth||!v.videoHeight){setError("Camera is not ready yet.");return;}const c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;const ctx=c.getContext("2d");if(!ctx){setError("Unable to capture a photo.");return;}ctx.drawImage(v,0,0);setPhoto(c.toDataURL("image/jpeg",.85));setError("Photo captured. Automatic plate reading is not connected yet.");}
- return <main className="scan-page">
+ return <main className={`scan-page${forward ? " scan-enter" : ""}`}>
   <video ref={video} className="scan-camera" autoPlay playsInline muted aria-label="Live camera preview" />
   {photo && (
     // The captured frame is generated locally in the browser.

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./flows.css";
 import PwaRegister from "@/components/PwaRegister";
+import { AppNavigation } from "@/components/AppNavigation";
 
 const APP_NAME = "GoShorty";
 const THEME_COLOR = "#1C1E2B";
@@ -64,7 +65,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className="h-full antialiased"
     >
       <body className="min-h-dvh flex flex-col">
-        {children}
+        <AppNavigation>{children}</AppNavigation>
         <PwaRegister />
       </body>
     </html>

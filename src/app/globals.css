@@ -15,7 +15,7 @@ body { background: #1c1e2b; color: #fff; font-family: Arial, Helvetica, sans-ser
 .splash-name b:nth-child(6) { animation-delay:0.217s; }
 .splash-name b:nth-child(7) { animation-delay:0.267s; }
 .splash-name b:nth-child(8) { animation-delay:0.317s; }
-.splash-underline { display:flex; gap:2.2vw; width:max-content; margin-top:4px; animation:underline-draw 1.883s linear both; }
+.splash-underline { display:flex; gap:min(2.2vw, 9.5px); width:max-content; margin-top:4px; animation:underline-draw 1.883s linear both; }
 .splash-underline i { flex:none; display:block; width:4.43vw; max-width:19px; height:2px; transform:skewX(-35deg); background:#64dfaa; }
 .splash-underline i:nth-child(2){background:#60d5be}.splash-underline i:nth-child(3){background:#58bbd4}.splash-underline i:nth-child(4){background:#5596e7}.splash-underline i:nth-child(5){background:#685cf5}.splash-underline i:nth-child(6){background:#ab4df4}.splash-underline i:nth-child(7){background:#d343ee}
 @keyframes splash-done { to { visibility:hidden; } }
@@ -143,3 +143,7 @@ body { background: #1c1e2b; color: #fff; font-family: Arial, Helvetica, sans-ser
 .dialog { max-width:340px; width:100%; border-radius:18px; padding:24px; background:#252838; box-shadow:0 10px 40px #0008; line-height:1.5; }
 .dialog button { display:block; margin:20px 0 0 auto; border-radius:999px; background:#6fed9b; color:#102331; font-weight:bold; padding:9px 26px; cursor:pointer; }
 @media (prefers-reduced-motion:reduce) { .splash { display:none; } .home-art, .home-screen > :not(.home-art):not(.dialog-overlay) { animation:none; } }
+
+/* Returning home shows the existing home screen immediately. */
+.home-no-startup .home-art,
+.home-no-startup > :not(.home-art):not(.dialog-overlay) { animation:none; }
