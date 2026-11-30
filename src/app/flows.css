@@ -1,0 +1,57 @@
+/* Additional screens: scoped separately to leave the home and startup untouched. */
+.flow-page { position:relative; width:100%; max-width:430px; min-height:100dvh; margin:0 auto; overflow:hidden; background:#1c1e2b; color:#fff; }
+.flow-art { position:absolute; inset:0; width:100%; height:100%; min-height:100dvh; pointer-events:none; }
+.flow-inner { position:relative; z-index:1; padding:calc(env(safe-area-inset-top) + 45px) 3.8% calc(env(safe-area-inset-bottom) + 30px); }
+.flow-back,.scan-close { width:38px; height:38px; background:#fff; color:#050505; border-radius:50%; display:flex; justify-content:center; align-items:center; }
+.flow-back svg,.scan-close svg { width:23px; height:23px; }
+.flow-heading { margin:22px 0 30px; }
+.flow-heading h1 { font-family:Georgia,serif; font-size:clamp(23px,6.3vw,28px); line-height:1.12; font-weight:700; letter-spacing:-.3px; }
+.flow-heading p { font-size:clamp(14px,3.6vw,16px); line-height:1.45; letter-spacing:.3px; margin-top:10px; }
+.flow-dashes { display:flex; gap:7px; margin-top:11px; }
+.flow-dashes i { display:block; width:25px; height:2px; transform:skewX(-35deg); background:#64dfaa; }
+.flow-dashes i:nth-child(2){background:#60d5be}.flow-dashes i:nth-child(3){background:#58bbd4}.flow-dashes i:nth-child(4){background:#5596e7}.flow-dashes i:nth-child(5){background:#685cf5}.flow-dashes i:nth-child(6){background:#ab4df4}.flow-dashes i:nth-child(7){background:#d343ee}
+.flow-card { border-radius:20px; background:rgba(23,25,37,.9); padding:23px 16px 24px; box-shadow:0 7px 22px #080a1055; }
+.flow-field { display:block; font-size:14px; font-weight:500; line-height:1.3; margin-bottom:22px; }
+.flow-field input { display:block; width:100%; margin-top:10px; height:50px; border:1px solid #d3d3d3; border-radius:11px; padding:0 11px; background:#fff; color:#1c1e2b; font-family:Arial,sans-serif; font-size:16px; font-weight:400; outline:none; }
+.flow-field input::placeholder { color:#969696; opacity:1; }
+.flow-field input:focus { outline:2px solid #70ef9d; outline-offset:2px; }
+.flow-field input[aria-invalid="true"] { border-color:#ff9d9d; }
+.flow-action,.flow-new-quote { display:flex; align-items:center; justify-content:center; width:100%; min-height:42px; border-radius:999px; border:0; background:#70ed9c; color:#172a32; font-family:Georgia,serif; font-size:16px; font-weight:bold; text-align:center; cursor:pointer; }
+.flow-action:disabled { background:#cef8dd; color:#8c9e94; cursor:not-allowed; }
+.flow-forgot { display:block; text-align:right; margin:15px 9px 22px 0; font-family:Georgia,serif; font-size:14px; font-weight:bold; }
+.flow-divider { display:flex; align-items:center; gap:12px; margin:18px 0 24px; font-size:14px; }
+.flow-divider span { height:1px; background:#fff; flex:1; }
+.apple-button { width:100%; height:48px; border-radius:11px; background:#fff; color:#171923; font-size:14px; display:flex; align-items:center; justify-content:center; gap:12px; cursor:pointer; }
+.apple-button svg { width:27px; height:27px; color:#000; }
+.flow-existing { display:block; text-align:center; margin:30px 0 2px; color:#6feb9c; font-family:Georgia,serif; font-size:14px; font-weight:bold; }
+.flow-existing span { font-size:22px; line-height:0; margin-left:5px; }
+.flow-message,.flow-error { font-size:13px; line-height:1.4; margin-top:12px; color:#f5e4c1; }
+.flow-error { color:#ffc2c2; margin:6px 0; }
+.reset-card .flow-action { margin-top:27px; }
+.retrieve-card .flow-field { margin-bottom:22px; }
+.retrieve-card .flow-field:last-of-type { margin-bottom:0; }
+.flow-instruction { font-size:14px; line-height:1.4; margin:30px 0 10px; }
+.retrieve-card .flow-divider { margin:10px 0 13px; }
+.retrieve-continue { margin-top:24px; min-height:46px; font-size:18px; gap:10px; }
+.circle-arrow { border:2px solid currentColor; border-radius:50%; width:22px; height:22px; display:inline-flex; align-items:center; justify-content:center; font-family:Arial,sans-serif; font-size:14px; }
+.flow-new-quote { margin-top:18px; min-height:40px; border:2px solid #b8ffd2; font-size:14px; }
+.visually-hidden { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; }
+.scan-page { position:relative; width:100%; max-width:430px; height:100dvh; margin:0 auto; overflow:hidden; background:#000; color:#fff; }
+.scan-camera,.scan-shade { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.scan-shade { background:linear-gradient(#0003,#0001 50%,#0005); pointer-events:none; }
+.scan-close { position:absolute; top:calc(env(safe-area-inset-top) + 48px); left:5%; z-index:1; }
+.scan-instructions { position:absolute; top:19%; left:6%; right:6%; font-size:clamp(14px,3.6vw,16px); line-height:1.5; letter-spacing:.25px; }
+.scan-instructions p+p { margin-top:22px; }
+.scan-frame { position:absolute; left:15%; width:70%; top:46%; height:8%; }
+.scan-frame i { position:absolute; width:20px; height:20px; border-color:#70ed9c; border-style:solid; }
+.scan-frame i:nth-child(1) {top:0;left:0;border-width:3px 0 0 3px}.scan-frame i:nth-child(2) {top:0;right:0;border-width:3px 3px 0 0}.scan-frame i:nth-child(3) {bottom:0;left:0;border-width:0 0 3px 3px}.scan-frame i:nth-child(4) {bottom:0;right:0;border-width:0 3px 3px 0}
+.scan-plate { position:absolute; top:57.5%; left:28%; width:44%; height:6.3%; border-radius:7px; background:#fbd53b; display:flex; overflow:hidden; color:#111; }
+.scan-plate-uk { flex:0 0 28%; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#4182fc; color:white; line-height:1; font-size:14px; gap:3px; }
+.scan-plate-uk svg { width:25px; height:17px; }
+.scan-plate-dashes { flex:1; display:flex; align-items:center; justify-content:center; font-size:clamp(20px,5vw,27px); font-weight:bold; letter-spacing:2px; }
+.scan-controls { position:absolute; bottom:calc(env(safe-area-inset-bottom) + 5.5%); left:3.8%; right:3.8%; height:16%; border-radius:20px; background:#171621; display:flex; align-items:center; justify-content:center; }
+.scan-capture { width:64px; height:64px; border:3px solid #a1a0a7; border-radius:50%; background:#62616a; color:#fff; font-size:30px; cursor:pointer; }
+.scan-capture:disabled { opacity:.6; cursor:not-allowed; }
+.scan-flash { position:absolute; right:7%; width:42px; height:42px; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+.scan-flash svg { width:26px; height:26px; }
+.scan-error { position:absolute; left:6%; right:6%; bottom:23%; padding:8px 10px; border-radius:8px; background:#171621d9; color:#fff; font-size:13px; line-height:1.35; }

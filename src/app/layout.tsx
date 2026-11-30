@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import "./flows.css";
 import PwaRegister from "@/components/PwaRegister";
 
 const APP_NAME = "GoShorty";
