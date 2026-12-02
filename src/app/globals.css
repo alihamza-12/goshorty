@@ -147,3 +147,23 @@ body { background: #1c1e2b; color: #fff; font-family: Arial, Helvetica, sans-ser
 /* Returning home shows the existing home screen immediately. */
 .home-no-startup .home-art,
 .home-no-startup > :not(.home-art):not(.dialog-overlay) { animation:none; }
+/* Registration-entry state; the startup animation and other screens are unchanged. */
+@font-face { font-family: "GoShorty Plate"; src:url("/fonts/oxanium-bold.ttf") format("truetype"); font-style:normal; font-weight:700; font-display:swap; }
+@font-face { font-family: "GoShorty Text"; src:url("/fonts/poppins-regular.ttf") format("truetype"); font-style:normal; font-weight:400; font-display:swap; }
+@font-face { font-family: "GoShorty Text"; src:url("/fonts/poppins-bold.ttf") format("truetype"); font-style:normal; font-weight:700; font-display:swap; }
+.home-screen { height:var(--home-layout-height, 100dvh); }
+.quote-card { padding-top:clamp(8px, calc(var(--home-vh, 1dvh) * 1.9), 15px); padding-bottom:clamp(10px, calc(var(--home-vh, 1dvh) * 2.5), 20px); }
+.quote-card p { font-family:"GoShorty Text", Arial, sans-serif; font-size:clamp(10px, min(3.3vw, calc(var(--home-vh, 1dvh) * 1.65)), 15px); }
+.quote-card h2 { margin:clamp(8px, calc(var(--home-vh, 1dvh) * 2.4), 19px) 0 clamp(5px, calc(var(--home-vh, 1dvh) * 1.4), 11px); font-size:clamp(13px, calc(var(--home-vh, 1dvh) * 2.2), 17px); }
+.reg-input { height:clamp(34px, calc(var(--home-vh, 1dvh) * 6.6), 53px); }
+.reg-input input { font-family:"GoShorty Plate", Arial, sans-serif; font-size:clamp(23px, 6.5vw, 29px); font-weight:700; letter-spacing:1.3px; caret-color:#60c87f; }
+.reg-input input::placeholder { letter-spacing:3px; }
+.reg-arrow { flex:0 0 clamp(45px, 14vw, 56px); border:0; border-radius:11px; display:flex; align-items:center; justify-content:center; background:#6fed9b; color:#102331; cursor:pointer; }
+.continue-icon { width:clamp(18px, 5vw, 22px); height:clamp(18px, 5vw, 22px); flex:none; }
+.home-button { font-size:clamp(11px, min(4vw, calc(var(--home-vh, 1dvh) * 2.15)), 17px); }
+.reg-continue { animation:none !important; }
+.home-typing .quote-card { top:15.6%; }
+.home-typing .scan-button { top:40%; }
+.home-typing .or-divider { top:47%; }
+.home-typing .quote-button { top:51.6%; }
+.home-typing .sign-in-button { top:58.6%; }
