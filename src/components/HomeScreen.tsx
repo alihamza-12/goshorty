@@ -19,11 +19,33 @@ function ContinueIcon() {
 export default function HomeScreen({ skipStartup = false }: { skipStartup?: boolean }) {
   const [reg, setReg] = useState("");
   const [message, setMessage] = useState("");
+  const [lookingUp, setLookingUp] = useState(false);
   const [keyboardOpen, setKeyboardOpen] = useState(false);
   const homeRef = useRef<HTMLElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const fullHeightRef = useRef(0);
   const hasRegistration = reg.trim().length > 0;
+
+  async function handleLookup(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (lookingUp || !reg.trim()) return;
+    setLookingUp(true);
+    try {
+      const response = await fetch("/api/vehicle-lookup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ registration: reg }),
+        cache: "no-store",
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.message || "Vehicle lookup is temporarily unavailable.");
+      setMessage(`Vehicle found: ${result.vehicle.make} ${result.vehicle.model} (${result.vehicle.registration}). The next screen is coming soon.`);
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Vehicle lookup is temporarily unavailable. Please try again.");
+    } finally {
+      setLookingUp(false);
+    }
+  }
 
   useEffect(() => {
     const updateViewport = () => {
@@ -59,15 +81,15 @@ export default function HomeScreen({ skipStartup = false }: { skipStartup?: bool
       <section className="quote-card" aria-label="Start a new quote">
         <p>Get cover from <strong>1 hour to 28 days in an instant.</strong><br/>Enter your vehicle registration to start a quote.</p>
         <h2>Start a new quote</h2>
-        <form id="registration-form" onSubmit={(e) => { e.preventDefault(); setMessage(reg.trim() ? `Quote for ${reg.trim()} — this step is coming soon.` : "Please enter your vehicle registration."); }}>
-          <div className="reg-input"><div className="uk-badge"><UkFlag/><span>UK</span></div><input ref={inputRef} aria-label="Vehicle registration" value={reg} onChange={(e) => setReg(e.target.value.toUpperCase())} onFocus={() => { if (window.matchMedia("(pointer: coarse)").matches) { setKeyboardOpen(true); window.requestAnimationFrame(() => window.scrollTo(0, 0)); } }} onBlur={() => setKeyboardOpen(false)} placeholder="ENTER REG" autoCapitalize="characters" autoComplete="off" autoCorrect="off" enterKeyHint="done" spellCheck={false}/>{hasRegistration && <button className="reg-arrow" type="submit" aria-label="Continue with registration" onPointerDown={(e) => e.preventDefault()}><ContinueIcon/></button>}</div>
+        <form id="registration-form" onSubmit={handleLookup}>
+          <div className="reg-input"><div className="uk-badge"><UkFlag/><span>UK</span></div><input ref={inputRef} aria-label="Vehicle registration" disabled={lookingUp} value={reg} onChange={(e) => setReg(e.target.value.toUpperCase())} onFocus={() => { if (window.matchMedia("(pointer: coarse)").matches) { setKeyboardOpen(true); window.requestAnimationFrame(() => window.scrollTo(0, 0)); } }} onBlur={() => setKeyboardOpen(false)} placeholder="ENTER REG" autoCapitalize="characters" autoComplete="off" autoCorrect="off" enterKeyHint="done" spellCheck={false}/>{hasRegistration && <button className="reg-arrow" type="submit" disabled={lookingUp} aria-label="Continue with registration" onPointerDown={(e) => e.preventDefault()}><ContinueIcon/></button>}</div>
         </form>
       </section>
-      {hasRegistration ? <button className="home-button scan-button reg-continue" type="submit" form="registration-form" onPointerDown={(e) => e.preventDefault()}>Continue <ContinueIcon/></button> : <Link className="home-button scan-button" href="/scan">Scan your Plate <CameraIcon/></Link>}
+      {hasRegistration ? <button className="home-button scan-button reg-continue" type="submit" disabled={lookingUp} form="registration-form" onPointerDown={(e) => e.preventDefault()}>{lookingUp ? "Checking..." : "Continue"} <ContinueIcon/></button> : <Link className="home-button scan-button" href="/scan">Scan your Plate <CameraIcon/></Link>}
       <div className="or-divider" aria-hidden="true"><span/>OR<span/></div>
       <Link className="home-button quote-button" href="/retrieve">Have an existing Quote or Policy?</Link>
       <Link className="home-button sign-in-button" href="/sign-in">Already have an account? Sign in</Link>
-      {message && <div className="dialog-overlay" onClick={() => setMessage("")}><div className="dialog" role="dialog" aria-modal="true" aria-label="Coming soon" onClick={(e) => e.stopPropagation()}><p>{message}</p><button type="button" onClick={() => setMessage("")}>OK</button></div></div>}
+      {message && <div className="dialog-overlay" onClick={() => setMessage("")}><div className="dialog" role="dialog" aria-modal="true" aria-label="Vehicle lookup result" onClick={(e) => e.stopPropagation()}><p>{message}</p><button type="button" onClick={() => setMessage("")}>OK</button></div></div>}
     </main>
   );
 }
