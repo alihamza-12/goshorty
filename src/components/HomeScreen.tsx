@@ -2,6 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Recent } from "@/components/quote/VehicleBits";
+import { getHistory, lookup, saveDraft, storeVehicle, type Vehicle } from "@/components/quote/storage";
+import "@/app/quote/quote.css";
 import BackgroundArtwork from "@/components/BackgroundArtwork";
 
 function UkFlag() {
@@ -17,34 +21,36 @@ function ContinueIcon() {
 }
 
 export default function HomeScreen({ skipStartup = false }: { skipStartup?: boolean }) {
+  const router = useRouter();
+  const [recent, setRecent] = useState<Vehicle[]>([]);
+  useEffect(() => { queueMicrotask(() => setRecent(getHistory())); }, []);
   const [reg, setReg] = useState("");
   const [message, setMessage] = useState("");
   const [lookingUp, setLookingUp] = useState(false);
   const [keyboardOpen, setKeyboardOpen] = useState(false);
   const homeRef = useRef<HTMLElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const cardRef = useRef<HTMLElement>(null);
   const fullHeightRef = useRef(0);
   const hasRegistration = reg.trim().length > 0;
 
-  async function handleLookup(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (lookingUp || !reg.trim()) return;
+  async function findVehicle(registration: string) {
+    if (lookingUp || !registration.trim()) return;
     setLookingUp(true);
     try {
-      const response = await fetch("/api/vehicle-lookup", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ registration: reg }),
-        cache: "no-store",
-      });
-      const result = await response.json();
-      if (!response.ok || !result.success) throw new Error(result.message || "Vehicle lookup is temporarily unavailable.");
-      setMessage(`Vehicle found: ${result.vehicle.make} ${result.vehicle.model} (${result.vehicle.registration}). The next screen is coming soon.`);
+      const vehicle = await lookup(registration);
+      storeVehicle(vehicle);
+      saveDraft({ vehicle, vehicleAnswers: {} });
+      setReg("");
+      setKeyboardOpen(false);
+      router.push("/quote");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Vehicle lookup is temporarily unavailable. Please try again.");
-    } finally {
-      setLookingUp(false);
-    }
+    } finally { setLookingUp(false); }
+  }
+  function handleLookup(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    void findVehicle(reg);
   }
 
   useEffect(() => {
@@ -74,16 +80,27 @@ export default function HomeScreen({ skipStartup = false }: { skipStartup?: bool
     };
   }, []);
 
+  useEffect(() => {
+    if (!recent.length || !cardRef.current || !homeRef.current) return;
+    const update = () => { if (cardRef.current && homeRef.current) homeRef.current.style.setProperty('--recent-card-bottom', `${cardRef.current.offsetTop + cardRef.current.offsetHeight}px`); };
+    const observer = new ResizeObserver(update);
+    observer.observe(cardRef.current);
+    window.addEventListener('resize', update);
+    update();
+    return () => { observer.disconnect(); window.removeEventListener('resize', update); };
+  }, [recent, keyboardOpen]);
+
   return (
-    <main ref={homeRef} className={`home-screen${skipStartup ? " home-no-startup" : ""}${keyboardOpen ? " home-typing" : ""}`}>
+    <main ref={homeRef} className={`home-screen${recent.length ? " home-has-history" : ""}${skipStartup ? " home-no-startup" : ""}${keyboardOpen ? " home-typing" : ""}`}>
       <BackgroundArtwork className="home-art" />
       <header className="home-brand"><h1>GoShorty</h1><div className="brand-dashes" aria-hidden="true"><i/><i/><i/><i/><i/><i/><i/></div></header>
-      <section className="quote-card" aria-label="Start a new quote">
+      <section ref={cardRef} className="quote-card" aria-label="Start a new quote">
         <p>Get cover from <strong>1 hour to 28 days in an instant.</strong><br/>Enter your vehicle registration to start a quote.</p>
         <h2>Start a new quote</h2>
         <form id="registration-form" onSubmit={handleLookup}>
           <div className="reg-input"><div className="uk-badge"><UkFlag/><span>UK</span></div><input ref={inputRef} aria-label="Vehicle registration" disabled={lookingUp} value={reg} onChange={(e) => setReg(e.target.value.toUpperCase())} onFocus={() => { if (window.matchMedia("(pointer: coarse)").matches) { setKeyboardOpen(true); window.requestAnimationFrame(() => window.scrollTo(0, 0)); } }} onBlur={() => setKeyboardOpen(false)} placeholder="ENTER REG" autoCapitalize="characters" autoComplete="off" autoCorrect="off" enterKeyHint="done" spellCheck={false}/>{hasRegistration && <button className="reg-arrow" type="submit" disabled={lookingUp} aria-label="Continue with registration" onPointerDown={(e) => e.preventDefault()}><ContinueIcon/></button>}</div>
         </form>
+        <Recent vehicles={recent} onPick={(v) => { void findVehicle(v.registration); }} />
       </section>
       {hasRegistration ? <button className="home-button scan-button reg-continue" type="submit" disabled={lookingUp} form="registration-form" onPointerDown={(e) => e.preventDefault()}>{lookingUp ? "Checking..." : "Continue"} <ContinueIcon/></button> : <Link className="home-button scan-button" href="/scan">Scan your Plate <CameraIcon/></Link>}
       <div className="or-divider" aria-hidden="true"><span/>OR<span/></div>

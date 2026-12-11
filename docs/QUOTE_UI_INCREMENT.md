@@ -1,0 +1,22 @@
+# Quote and driver UI increment
+
+The quote screen follows a successful lookup and uses the existing lookup endpoint. Recent successfully looked-up vehicles (up to 20) are stored in browser localStorage and selecting one checks it again through the endpoint. Registrations are therefore visible to other users of the same browser profile; this is not an authenticated history. Clearing browser storage removes them.
+
+Quote choices and manually entered driver details are saved in sessionStorage to retain the draft within the current tab. They are not submitted to the server and no quote or policy is created. Driver data, including a licence number and address, is sensitive and available to scripts running on the same origin; this is a prototype, not an appropriate production policy-data store without a privacy/security review. Closing the tab normally clears sessionStorage; browser session restore may retain it. Avoid real personal information during testing.
+
+The screenshots do not specify every option or business rule. Some choices, including the lowest vehicle value range and licence-duration ranges, are provisional. The EU/EEA view uses the options visible in the user's supplied designs; future screens remain unspecified. Manual address entry is used; there is no postcode lookup provider. The licence screen requests camera access but does not photograph or read documents. Torch availability depends on browser and device capabilities; it reports when unsupported. The occupation list is searchable and has Other; the source and licence are documented in `src/data/OCCUPATIONS-LICENSE.md`. It is not an insurer-approved UK occupation list or a complete list of every job worldwide. Brand marks are text approximations, not supplied official logo assets.
+
+The final driver Continue only retains the draft and reports that the next screen is pending. The on-screen form enables based on basic completeness, date validity and provisional GB/NI licence format checks; this is not insurer eligibility or comprehensive licence validation. No production policy must be issued from these provisional controls without approved rules, backend validation, secure storage, privacy review and end-to-end testing.
+
+## NI and EU/EEA dropdown update
+
+The EU/EEA country-of-issue dropdown contains the 36 entries visible in the supplied screenshots. The shared NI/EU/EEA licence-duration dropdown includes the visible labels through “Over 8 years”. The screenshots do not establish whether the source list continues below that point. These UI choices are not a verified insurer eligibility list. Old draft values not present in the new choices require reselection. No server-side policy validation has been added.
+
+## Driver validation, dropdown icons, and recent vehicle layout
+
+- Date of birth formats digits as DD/MM/YYYY during entry and rejects impossible dates, dates before 1900 and future dates. No insurer age eligibility rules are implied.
+- GB uses 5 surname characters, six digits with a possible encoded month/day, then two initials/9 and three alphanumeric check characters. NI uses eight digits. These are format checks only: they do not confirm a real licence, verify name/date consistency, calculate check digits, or confirm eligibility. EU/EEA licence numbers only receive a basic non-empty check; formats vary by issuing country. No backend policy validation is implemented.
+- The form reports which items remain incomplete. Continue stores the session draft and reports that the next step is pending; it does not issue a quote or policy.
+- Dropdown chevrons rotate on open and use the supplied grey hover/press treatment. Home recent vehicles scroll horizontally; spacing reacts to card height to avoid the scan button overlapping the card. Ford previews use the separately included mark. Other manufacturers still use a text approximation; exact multi-brand logos are not included.
+- Ford SVG: [Wikimedia Commons, Ford logo flat.svg](https://commons.wikimedia.org/wiki/File:Ford_logo_flat.svg), Ford Motor Company, 2017 annual report. Commons identifies this simple logo as public domain in the US; trademark rights and jurisdiction-specific restrictions may apply. Obtain permission/legal clearance for production use as appropriate.
+- Four focused automated tests, lint, production build and isolated Chromium checks at 390×844 and 320×568 passed. Physical iOS/Android, actual licence verification, live provider and production eligibility remain unverified.

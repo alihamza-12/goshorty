@@ -295,7 +295,29 @@
 - ☐ V23 Verify actual test-database records and a successful real RegCheck lookup with an authorized credited account; no live user data or provider used by the assistant.
 - ☐ V24 Implement and validate full Cuvva policy creation and other lookup workflow parity only after requirements and design decisions are agreed.
 
+## Quote and driver UI increment
+
+- ☑ V25 Connect successful lookup to a new vehicle-details form and recent-vehicle previews; isolated browser testing used a mocked lookup endpoint.
+- ◐ V26 Implement screenshot-based value, reason, usage, owner and motorhome controls; some option lists and business rules are provisional pending confirmation.
+- ☑ V27 Add driver entry screen, manual address, UK/NI/preliminary EU/EEA controls and searchable O*NET occupation list with Other; isolated browser interaction tested.
+- ◐ V28 Add camera view and close/torch controls without automatic extraction; physical camera/torch and native iOS behavior remain unverified.
+- ◐ V29 Retain quote and driver draft in tab session storage and recent vehicles in local storage, with privacy limitations documented; not suitable for production sensitive-data storage without review.
+- ◐ V30 Add EU/EEA field details shown in supplied screenshots; later screens and approved policy creation/business rules remain outstanding.
+- ☐ V31 Connect an approved address provider and licence OCR if later requested; validate occupation taxonomy against insurer requirements.
+- ☐ V32 Validate visual fidelity on physical iOS and Android devices, keyboard, camera/torch and accessible navigation; no live provider or user database was used.
+
+- ☑ V33 Add visible country-of-issue choices for EU/EEA and shared NI/EU licence-duration choices; verify option lists and old-draft validation using unit tests and an isolated mobile-sized browser. Options beyond the supplied screenshots and insurer eligibility remain unconfirmed.
+
+- ☑ V34 Format and validate date of birth as DD/MM/YYYY, add provisional GB/NI licence format checks and explain missing driver fields; tested valid and invalid examples in a mobile-sized browser. Actual licence verification, insurer eligibility and server validation remain outstanding.
+- ☑ V35 Match supplied dropdown chevrons and press/hover appearance, and improve home recent-vehicle scroll and spacing; tested selected phone viewport sizes. Ford mark included; other makes still use text approximations. Physical-device checks remain outstanding.
+
 ## Development history
+
+- 2026-11-30 — Added date formatting and calendar validation, provisional GB/NI licence checks, Continue guidance, dropdown chevrons, and home recent-vehicle spacing and scrolling; four focused tests, lint/build, and isolated mobile-size browser checks passed.
+
+- 2026-11-30 — Added the screenshot country-of-issue dropdown for EU/EEA and visible licence-duration choices for both EU/EEA and NI. Lint/build, two focused option tests, 26 isolated lookup tests and mobile-sized browser branch tests passed; no physical-device, live database, provider or policy issuance testing.
+
+- 2026-11-30 — Added screenshot-based quote and driver draft UI with recent vehicles, manual address and camera-only screen. Lint/build and 26 existing isolated lookup tests passed; mobile-sized headless browser tests used a mocked lookup. Real devices, real provider integration, policy creation and insurer-approved rules remain unverified.
 
 - 2026-11-30 — Added Cuvva-format automatic record reuse and shared-collection provider persistence. Explicit manual records still require RegCheck, unlike Cuvva’s recent-manual reuse. Validated lint, build and 26 isolated tests; no real user database, provider or policy-creation end-to-end test. Legacy client-origin markers remain a production trust risk.
 
@@ -309,9 +331,9 @@
 
 ## Calculated checklist progress
 
-- Overall: 30/193 completed (15.5%); 19 in progress; 140 pending; 4 blocked
+- Overall: 35/204 completed (17.2%); 23 in progress; 142 pending; 4 blocked
 - Initial analysis (section A): 11/14 completed (78.6%); 0 in progress; 3 pending; 0 blocked
-- GoShorty work (sections B–L and current increment V): 19/104 completed (18.3%); 16 in progress; 66 pending; 3 blocked
+- GoShorty work (sections B–L and current increment V): 24/115 completed (20.9%); 20 in progress; 68 pending; 3 blocked
 - Cuvva compatibility and administration (sections O–R): 0/29 completed (0.0%); 0 in progress; 29 pending; 0 blocked
 - Shared integration, security and final deployment (sections M, N, S, T): 0/46 completed (0.0%); 3 in progress; 42 pending; 1 blocked
 
