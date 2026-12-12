@@ -315,9 +315,17 @@
 
 - ◐ V37 Implement screenshot-based Cover details form and retain session draft; test duration, device-local dynamic date/time, contact checks, email selection, disabled SMS and back navigation. Terms and privacy labels are non-interactive as requested. Cover validation is not enforced for the checking-screen preview; extra-driver flow, approved start window, live quotation, legal documents, consent and production security remain outstanding.
 
-- ◐ V38 Implement screenshot-based vehicle-checking screen as a clearly labeled static preview after Get Quotes; browser test navigation and back restoration. Actual vehicle checking, server-side validation, quote service, completion behavior and results remain outstanding.
+- ◐ V38 Implement video-based animated vehicle and driver checking sequence and example no-quotes screen as a clearly labeled demo. Browser test navigation, timer cancellation, retry buttons and draft restoration. Actual vehicle/driver checks, server-side validation, quote service and genuine result handling remain outstanding.
 
 ## Development history
+
+- 2026-11-30 — Removed Demo labels from vehicle and driver checking screens at the user’s request. These are visual simulations only and require real services or truthful disclosure before production.
+
+- 2026-11-30 — Matched the example unavailable-quote page text to the supplied image without added labels. The example result is not an insurer response and must not be presented as a genuine decision in production.
+
+- 2026-11-30 — Changed Try a Different Car to return to the home registration screen, removed separate demo-preview lines and retained compact demo identification. Mobile-sized browser tests confirmed home navigation, history and cover draft.
+
+- 2026-11-30 — Replaced static checking preview with the supplied-video-based animated sequence and example no-quotes screen. Both screens disclose demo status; no real checks or quote requests are made. Lint/build, focused unit tests and isolated mobile-sized Chromium navigation tests passed.
 
 - 2026-11-30 — Added checking-screen preview and removed Get Quotes blocking message. The preview makes no vehicle-check or quotation request and does not enforce cover validation; isolated mobile-sized browser checks passed.
 
