@@ -60,3 +60,7 @@
 @keyframes flow-enter { from { opacity:0; transform:translateX(22px); } to { opacity:1; transform:translateX(0); } }
 .flow-enter, .scan-enter > :not(.scan-camera):not(.scan-shade) { animation:flow-enter .25s ease-out both; }
 @media (prefers-reduced-motion:reduce) { .flow-enter, .scan-enter > :not(.scan-camera):not(.scan-shade) { animation:none; } }
+/* Invalid-sign-in dialog, scoped to the sign-in flow. */
+.signin-modal-overlay{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.62)}
+.signin-modal{width:min(81.5vw,350px);border-radius:19px;background:#fff;color:#1c1e2b;padding:25px 16px 24px;box-shadow:0 12px 28px #0005}
+.signin-modal h2{font:700 clamp(17px,4.8vw,22px)/1.25 Georgia,serif;margin:0 0 15px}.signin-modal p{font-size:14px;line-height:1.55;letter-spacing:.2px;margin:0 0 18px}.signin-modal button{display:block;width:100%;min-height:42px;border:0;border-radius:99px;background:#1c1e2b;color:#fff;font-size:15px;cursor:pointer}.signin-modal button:focus-visible{outline:3px solid #59d896;outline-offset:3px}

@@ -10,6 +10,7 @@
     "test:vehicle-lookup": "node --conditions=react-server --import tsx --test tests/vehicle-lookup*.test.ts"
   },
   "dependencies": {
+    "bcryptjs": "^3.0.3",
     "fast-xml-parser": "^5.12.1",
     "mongodb": "6.20.0",
     "mongoose": "^8.24.12",

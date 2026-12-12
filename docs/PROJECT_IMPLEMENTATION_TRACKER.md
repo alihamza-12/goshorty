@@ -218,19 +218,19 @@
 - ☐ P01 Defer Cuvva dashboard/backend cross-project changes until shared database integration is stable.
 - ☐ P02 Use the existing authorized Cuvva Super Admin; do not add an unnecessary second permanent Super Admin.
 - ☐ P03 Establish explicit server-side cross-project administrative authorization and audit requirements.
-- ☐ P04 Add a single-select Cuvva/GoShorty project selector for authorized user creation.
+- ☑ P04 Add a single-select Cuvva/GoShorty project selector for authorized user creation; isolated backend and UI tests passed, and the user reported creating a GoShorty record in their test database.
 - ☐ P05 Add project-specific Sub Admin and Client management views and filters.
 - ☐ P06 Add project-specific policy management and access to the sanitized shared vehicle lookup.
 - ☐ P07 Test that ordinary Cuvva and GoShorty users cannot use the cross-project administration surface.
 
 ## Q — Cross-project user management
-- ☐ Q01 Explicitly tag new Cuvva users `cuvva` and GoShorty users `go_shortly`.
-- ☐ Q02 Validate selected project and permitted role server-side on every admin create/update request.
+- ◐ Q01 Separate new GoShorty records into `goshorty_users` with `project: goshorty`; existing Cuvva records and creation remain unchanged and untagged. Full cross-project identity design remains outstanding.
+- ◐ Q02 Validate selected project and role server-side on GoShorty creation; cross-project update and other workflows remain outstanding.
 - ☐ Q03 Filter Cuvva lists to explicit Cuvva plus legacy missing-project records.
-- ☐ Q04 Filter GoShorty lists to explicit GoShorty records only.
-- ☐ Q05 Prevent ordinary users changing project association through request tampering.
-- ☐ Q06 Preserve Sub Admin ownership and prohibit unauthorized Sub Admin creation across both projects.
-- ☐ Q07 Test project filtering, identity collision rules, unauthorized IDs and audit events.
+- ◐ Q04 Add separate read-only GoShorty user list restricted to the authenticated creating Super Admin; broader project management remains outstanding.
+- ◐ Q05 Restrict GoShorty creation/listing to Super Admin; no GoShorty update endpoint exists. Cross-project tamper tests for future operations remain outstanding.
+- ◐ Q06 Associate GoShorty Customer and Sub Admin records with authenticated creating Super Admin; GoShorty Sub Admin login, customer management and ownership workflows remain unimplemented.
+- ◐ Q07 Test isolated GoShorty creation, duplicate races, separate identity, creator spoofing and selected Cuvva direct-ID isolation; audit events, shared auth and full cross-project coverage remain outstanding.
 
 ## R — Cross-project policy management
 - ☐ R01 Provide an authorized single-select project choice for policy creation.
@@ -245,15 +245,15 @@
 - ⚠ S01 Investigate the checked-in hard-coded Cuvva Super Admin seed credential and rotate/disable any affected production credential. Blocked: production access and operator approval are required; do not send secrets in chat.
 - ☐ S02 Review and remediate cookie/token logging, disabled rate limiting and externally exposed provider account identifiers under an approved Cuvva security plan.
 - ☐ S03 Test legacy and explicit Cuvva accounts can authenticate to Cuvva using existing credentials.
-- ☐ S04 Test GoShorty accounts authenticate only to GoShorty, and Cuvva accounts only to Cuvva.
-- ☐ S05 Test wrong-project login returns the same generic invalid email/password error without account disclosure.
-- ☐ S06 Test cross-project access and refresh tokens, issuer/audience, expiry, logout and revocation.
+- ◐ S04 Implement GoShorty Customer-only sign-in; isolated tests reject GoShorty Sub Admin, wrong-project and Cuvva-only accounts, while Cuvva does not authenticate GoShorty-only IDs. Real deployed cross-project verification remains outstanding.
+- ◐ S05 Test generic failure for wrong credentials, role, project, missing, suspended and expired accounts in isolated GoShorty tests; deployed enumeration and timing review remain outstanding.
+- ◐ S06 Test separate GoShorty opaque-session expiration, server-side logout, status/password revocation and Cuvva token isolation in isolated tests; broader cross-project/token/session security remains outstanding.
 - ☐ S07 Test project-scoped reads, mutations, queries, reports, documents, workers and direct object references.
 - ☐ S08 Test Super Admin's explicit cross-project grant and deny it to all ordinary users and Sub Admins.
 - ☐ S09 Test Sub Admin role-creation restrictions and assigned-client ownership.
 - ☐ S10 Test project-matched policy/client selection and protect user/policy privacy.
 - ☐ S11 Test verified sharing, manual re-verification, provider confidentiality and parallel requests.
-- ☐ S12 Validate cookie/CORS/CSRF protections and restrict sensitive data in logs and responses.
+- ◐ S12 Test GoShorty auth cookie flags, same-origin checks and no-store responses in isolation; actual proxy, CSRF, logging, CORS and production security review remain outstanding.
 - ☐ S13 Conduct approved dependency, threat-model, security and regression reviews before production rollout.
 
 ## T — Final integration and deployment
@@ -319,6 +319,10 @@
 
 ## Development history
 
+- 2026-11-30 — Added GoShorty Customer-only sign-in against `goshorty_users`, screenshot-based generic failure dialog and separate server-side sessions. Cuvva-created GoShorty Customer authenticated in an isolated shared test database; no live user data accessed. Account UI, MFA, recovery, production rate limiting and security review remain outstanding. User separately reported creating a GoShorty user in their own test database.
+
+- 2026-11-30 — Added explicit Cuvva/GoShorty Super Admin user creation, separate `goshorty_users` collection and creator-scoped read-only GoShorty list. Backend baseline and isolated Mongo/API tests, frontend build and mocked browser tests passed; no live database used. GoShorty login and policy integration remain unimplemented.
+
 - 2026-11-30 — Removed Demo labels from vehicle and driver checking screens at the user’s request. These are visual simulations only and require real services or truthful disclosure before production.
 
 - 2026-11-30 — Matched the example unavailable-quote page text to the supplied image without added labels. The example result is not an insurer response and must not be presented as a genuine decision in production.
@@ -357,10 +361,10 @@
 
 ## Calculated checklist progress
 
-- Overall: 35/207 completed (16.9%); 26 in progress; 142 pending; 4 blocked
+- Overall: 36/207 completed (17.4%); 36 in progress; 131 pending; 4 blocked
 - Initial analysis (section A): 11/14 completed (78.6%); 0 in progress; 3 pending; 0 blocked
 - GoShorty work (sections B–L and current increment V): 24/118 completed (20.3%); 23 in progress; 68 pending; 3 blocked
-- Cuvva compatibility and administration (sections O–R): 0/29 completed (0.0%); 0 in progress; 29 pending; 0 blocked
-- Shared integration, security and final deployment (sections M, N, S, T): 0/46 completed (0.0%); 3 in progress; 42 pending; 1 blocked
+- Cuvva compatibility and administration (sections O–R): 1/29 completed (3.4%); 6 in progress; 22 pending; 0 blocked
+- Shared integration, security and final deployment (sections M, N, S, T): 0/46 completed (0.0%); 7 in progress; 38 pending; 1 blocked
 
 Percentages count equally weighted checklist tasks, not project effort; completed source analysis and baseline checks must not be interpreted as implemented features.
