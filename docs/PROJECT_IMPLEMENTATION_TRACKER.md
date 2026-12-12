@@ -313,9 +313,15 @@
 
 - ◐ V36 Prevent automatic input-focus magnification in the quote form and request a fixed quote-screen viewport. Production build, unit tests and mobile-sized Chromium interactions passed; verify iPhone/Android installed PWA, keyboard and accessibility behaviour on real devices. Zoom is intentionally restricted on this route at the user’s request and may be overridden by browser/accessibility settings.
 
-- ◐ V37 Implement screenshot-based Cover details form and retain session draft; test duration, date/time, contact checks, marketing choices and back navigation. Extra-driver flow, approved start window, live quotation, legal documents, consent and production security remain outstanding.
+- ◐ V37 Implement screenshot-based Cover details form and retain session draft; test duration, device-local dynamic date/time, contact checks, email selection, disabled SMS and back navigation. Terms and privacy labels are non-interactive as requested. Extra-driver flow, approved start window, live quotation, legal documents, consent and production security remain outstanding.
 
 ## Development history
+
+- 2026-11-30 — Removed the inline start-time error message as requested; provisional future-start validation remains and produces a brief prompt only on submission.
+
+- 2026-11-30 — Made the Terms & Conditions and Privacy Policy labels non-interactive while retaining their appearance. Approved legal documents and production consent/contract language remain outstanding.
+
+- 2026-11-30 — Updated dates to follow device-local calendar and refresh when returning to the app, disabled SMS selection and cleared previously saved SMS selections. Unit and isolated Chromium tests covered device time zone and midnight rollover. Insurer time-zone and start rules remain unapproved.
 
 - 2026-11-30 — Added cover details after the driver form. Eight focused tests, lint/build and isolated mobile-sized Chromium flow checks passed. Start window and business rules are provisional; no real quotation, policy, external communication or live integration was performed.
 
