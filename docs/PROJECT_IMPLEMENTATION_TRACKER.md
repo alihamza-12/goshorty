@@ -302,7 +302,7 @@
 - ☑ V27 Add driver entry screen, manual address, UK/NI/preliminary EU/EEA controls and searchable O*NET occupation list with Other; isolated browser interaction tested.
 - ◐ V28 Add camera view and close/torch controls without automatic extraction; physical camera/torch and native iOS behavior remain unverified.
 - ◐ V29 Retain quote and driver draft in tab session storage and recent vehicles in local storage, with privacy limitations documented; not suitable for production sensitive-data storage without review.
-- ◐ V30 Add EU/EEA field details shown in supplied screenshots; later screens and approved policy creation/business rules remain outstanding.
+- ◐ V30 Add EU/EEA and cover details screens shown in supplied screenshots; extra-driver/quote result screens and approved policy creation/business rules remain outstanding.
 - ☐ V31 Connect an approved address provider and licence OCR if later requested; validate occupation taxonomy against insurer requirements.
 - ☐ V32 Validate visual fidelity on physical iOS and Android devices, keyboard, camera/torch and accessible navigation; no live provider or user database was used.
 
@@ -313,7 +313,11 @@
 
 - ◐ V36 Prevent automatic input-focus magnification in the quote form and request a fixed quote-screen viewport. Production build, unit tests and mobile-sized Chromium interactions passed; verify iPhone/Android installed PWA, keyboard and accessibility behaviour on real devices. Zoom is intentionally restricted on this route at the user’s request and may be overridden by browser/accessibility settings.
 
+- ◐ V37 Implement screenshot-based Cover details form and retain session draft; test duration, date/time, contact checks, marketing choices and back navigation. Extra-driver flow, approved start window, live quotation, legal documents, consent and production security remain outstanding.
+
 ## Development history
+
+- 2026-11-30 — Added cover details after the driver form. Eight focused tests, lint/build and isolated mobile-sized Chromium flow checks passed. Start window and business rules are provisional; no real quotation, policy, external communication or live integration was performed.
 
 - 2026-11-30 — Raised quote input font sizes to 16px, scoped fixed-scale viewport and touch settings to the quote route, and checked client navigation, input and dropdown use in Chromium mobile emulation. No real mobile keyboard or installed PWA was tested.
 
@@ -335,9 +339,9 @@
 
 ## Calculated checklist progress
 
-- Overall: 35/205 completed (17.1%); 24 in progress; 142 pending; 4 blocked
+- Overall: 35/206 completed (17.0%); 25 in progress; 142 pending; 4 blocked
 - Initial analysis (section A): 11/14 completed (78.6%); 0 in progress; 3 pending; 0 blocked
-- GoShorty work (sections B–L and current increment V): 24/116 completed (20.7%); 21 in progress; 68 pending; 3 blocked
+- GoShorty work (sections B–L and current increment V): 24/117 completed (20.5%); 22 in progress; 68 pending; 3 blocked
 - Cuvva compatibility and administration (sections O–R): 0/29 completed (0.0%); 0 in progress; 29 pending; 0 blocked
 - Shared integration, security and final deployment (sections M, N, S, T): 0/46 completed (0.0%); 3 in progress; 42 pending; 1 blocked
 
