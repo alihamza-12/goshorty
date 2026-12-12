@@ -311,7 +311,11 @@
 - ☑ V34 Format and validate date of birth as DD/MM/YYYY, add provisional GB/NI licence format checks and explain missing driver fields; tested valid and invalid examples in a mobile-sized browser. Actual licence verification, insurer eligibility and server validation remain outstanding.
 - ☑ V35 Match supplied dropdown chevrons and press/hover appearance, and improve home recent-vehicle scroll and spacing; tested selected phone viewport sizes. Ford mark included; other makes still use text approximations. Physical-device checks remain outstanding.
 
+- ◐ V36 Prevent automatic input-focus magnification in the quote form and request a fixed quote-screen viewport. Production build, unit tests and mobile-sized Chromium interactions passed; verify iPhone/Android installed PWA, keyboard and accessibility behaviour on real devices. Zoom is intentionally restricted on this route at the user’s request and may be overridden by browser/accessibility settings.
+
 ## Development history
+
+- 2026-11-30 — Raised quote input font sizes to 16px, scoped fixed-scale viewport and touch settings to the quote route, and checked client navigation, input and dropdown use in Chromium mobile emulation. No real mobile keyboard or installed PWA was tested.
 
 - 2026-11-30 — Added date formatting and calendar validation, provisional GB/NI licence checks, Continue guidance, dropdown chevrons, and home recent-vehicle spacing and scrolling; four focused tests, lint/build, and isolated mobile-size browser checks passed.
 
@@ -331,9 +335,9 @@
 
 ## Calculated checklist progress
 
-- Overall: 35/204 completed (17.2%); 23 in progress; 142 pending; 4 blocked
+- Overall: 35/205 completed (17.1%); 24 in progress; 142 pending; 4 blocked
 - Initial analysis (section A): 11/14 completed (78.6%); 0 in progress; 3 pending; 0 blocked
-- GoShorty work (sections B–L and current increment V): 24/115 completed (20.9%); 20 in progress; 68 pending; 3 blocked
+- GoShorty work (sections B–L and current increment V): 24/116 completed (20.7%); 21 in progress; 68 pending; 3 blocked
 - Cuvva compatibility and administration (sections O–R): 0/29 completed (0.0%); 0 in progress; 29 pending; 0 blocked
 - Shared integration, security and final deployment (sections M, N, S, T): 0/46 completed (0.0%); 3 in progress; 42 pending; 1 blocked
 

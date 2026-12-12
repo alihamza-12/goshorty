@@ -43,3 +43,8 @@
 .home-has-history .scan-button{top:max(60.5%, calc(var(--recent-card-bottom, 0px) + 12px))}
 .home-has-history.home-typing .scan-button{top:max(45%, calc(var(--recent-card-bottom, 0px) + 8px))}
 .home-has-history .q-recent{touch-action:pan-x;overscroll-behavior-x:contain}
+
+/* Stop iOS automatically magnifying focused text controls. Keep the 52px boxes. */
+.q-page .q-field input, .q-page .q-field textarea, .q-page .q-field select {font-size:16px}
+/* The quote screen stays at app scale; ordinary vertical/horizontal scrolling remains available. */
+.q-page {touch-action:pan-x pan-y}
