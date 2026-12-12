@@ -313,9 +313,13 @@
 
 - ◐ V36 Prevent automatic input-focus magnification in the quote form and request a fixed quote-screen viewport. Production build, unit tests and mobile-sized Chromium interactions passed; verify iPhone/Android installed PWA, keyboard and accessibility behaviour on real devices. Zoom is intentionally restricted on this route at the user’s request and may be overridden by browser/accessibility settings.
 
-- ◐ V37 Implement screenshot-based Cover details form and retain session draft; test duration, device-local dynamic date/time, contact checks, email selection, disabled SMS and back navigation. Terms and privacy labels are non-interactive as requested. Extra-driver flow, approved start window, live quotation, legal documents, consent and production security remain outstanding.
+- ◐ V37 Implement screenshot-based Cover details form and retain session draft; test duration, device-local dynamic date/time, contact checks, email selection, disabled SMS and back navigation. Terms and privacy labels are non-interactive as requested. Cover validation is not enforced for the checking-screen preview; extra-driver flow, approved start window, live quotation, legal documents, consent and production security remain outstanding.
+
+- ◐ V38 Implement screenshot-based vehicle-checking screen as a clearly labeled static preview after Get Quotes; browser test navigation and back restoration. Actual vehicle checking, server-side validation, quote service, completion behavior and results remain outstanding.
 
 ## Development history
+
+- 2026-11-30 — Added checking-screen preview and removed Get Quotes blocking message. The preview makes no vehicle-check or quotation request and does not enforce cover validation; isolated mobile-sized browser checks passed.
 
 - 2026-11-30 — Removed the inline start-time error message as requested; provisional future-start validation remains and produces a brief prompt only on submission.
 
@@ -345,9 +349,9 @@
 
 ## Calculated checklist progress
 
-- Overall: 35/206 completed (17.0%); 25 in progress; 142 pending; 4 blocked
+- Overall: 35/207 completed (16.9%); 26 in progress; 142 pending; 4 blocked
 - Initial analysis (section A): 11/14 completed (78.6%); 0 in progress; 3 pending; 0 blocked
-- GoShorty work (sections B–L and current increment V): 24/117 completed (20.5%); 22 in progress; 68 pending; 3 blocked
+- GoShorty work (sections B–L and current increment V): 24/118 completed (20.3%); 23 in progress; 68 pending; 3 blocked
 - Cuvva compatibility and administration (sections O–R): 0/29 completed (0.0%); 0 in progress; 29 pending; 0 blocked
 - Shared integration, security and final deployment (sections M, N, S, T): 0/46 completed (0.0%); 3 in progress; 42 pending; 1 blocked
 
