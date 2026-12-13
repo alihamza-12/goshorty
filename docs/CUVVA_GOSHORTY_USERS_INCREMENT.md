@@ -6,7 +6,7 @@ The Cuvva Super Admin Create user form now requires an explicit choice between C
 
 Only an authenticated Cuvva Super Admin can create GoShorty accounts, and the server assigns `createdBy` from the authenticated Super Admin's ID; submitted creator and status values cannot override that. Customer and Sub Admin are the only permitted GoShorty roles. A password is required for GoShorty, with no Cuvva fallback password; supplied bcrypt-looking strings are rejected and passwords are hashed. GoShorty Customer sign-in was added in a later increment (see `GOSHORTY_CUSTOMER_LOGIN_INCREMENT.md`); GoShorty Sub Admin sign-in and GoShorty permissions/policies remain unavailable.
 
-Super Admins have a separate paginated, read-only GoShorty users page, limited server-side to accounts created by the current Super Admin. It returns name, email, role, status, created date and creator ID only, not password hashes, tokens, driving-licence information, card digits or addresses. Existing Cuvva lists, customer routes and policy selection remain on the `users` collection. GoShorty records have no detail, edit, delete, suspension, policy, password reset, email delivery or other account management workflows in this increment; a subsequent GoShorty increment adds Customer sign-in only.
+The original increment supplied a creator-scoped, read-only list. This was superseded by GoShorty customer sign-in and the GoShorty account-management increment; see `GOSHORTY_ACCOUNT_MANAGEMENT_INCREMENT.md` for current behavior. Existing Cuvva user and policy routes remain separate.
 
 ## API and behavior
 

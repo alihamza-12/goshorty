@@ -10,8 +10,8 @@ const MAX_ATTEMPTS = 8;
 const DUMMY_HASH = "$2b$10$De1Pr9uXZri/bSFUdivTr.Om0O58VZWojaa3JozBgKWuO88ufha9a";
 const indexes = new WeakMap<Db, Promise<void>>();
 
-type Customer = { _id: ObjectId; email: string; fullName?: string; role: string; status?: string; project: string; password: string; expiresAt?: Date | null };
-type Session = { _id: string; userId: ObjectId; passwordVersion: string; createdAt: Date; expiresAt: Date };
+type Customer = { _id: ObjectId; email: string; fullName?: string; role: string; status?: string; project: string; password: string; expiresAt?: Date | null; authVersion?: number; suspendedUntil?: Date | null; suspendedAt?: Date | null; suspendedBy?: ObjectId | null };
+type Session = { _id: string; userId: ObjectId; passwordVersion: string; authVersion?: number; createdAt: Date; expiresAt: Date };
 type Limit = { _id: string; count: number; expiresAt: Date };
 
 export function authSecret(): string {
@@ -84,7 +84,12 @@ export type LoginResult = { kind: "invalid" } | { kind: "limited" } | { kind: "o
 export async function loginCustomer(db: Db, email: string, password: string, secret: string, now = new Date(), previousToken?: string): Promise<LoginResult> {
   await ensureAuthIndexes(db);
   if (!(await allowAttempt(db, email, secret, now))) return { kind: "limited" };
-  const user = await db.collection<Customer>("goshorty_users").findOne({ email, project: "goshorty", role: "Customer" }, { projection: { email: 1, role: 1, status: 1, project: 1, password: 1, expiresAt: 1 } });
+  // Timed customer suspensions expire automatically, as in Cuvva.
+  await db.collection<Customer>("goshorty_users").updateOne(
+    { email, project: "goshorty", role: "Customer", status: "Suspended", suspendedUntil: { $ne: null, $lte: now } },
+    { $set: { status: "Active", suspendedAt: null, suspendedUntil: null, suspendedBy: null } },
+  );
+  const user = await db.collection<Customer>("goshorty_users").findOne({ email, project: "goshorty", role: "Customer" }, { projection: { email: 1, role: 1, status: 1, project: 1, password: 1, expiresAt: 1, authVersion: 1 } });
   // Unknown, invalid, disabled and wrong-role accounts all take a bcrypt path.
   const hash = user?.password;
   const safeHash = typeof hash === "string" && /^\$2[aby]\$(0[4-9]|1[0-2])\$[./A-Za-z0-9]{53}$/.test(hash) ? hash : DUMMY_HASH;
@@ -93,7 +98,7 @@ export async function loginCustomer(db: Db, email: string, password: string, sec
   const eligible = !!user && user.status === "Active" && (expiration === null || (!Number.isNaN(expiration.getTime()) && expiration > now));
   if (!correct || safeHash === DUMMY_HASH || !eligible) return { kind: "invalid" };
   const token = randomBytes(32).toString("base64url");
-  const session: Session = { _id: tokenHash(token), userId: user._id, passwordVersion: tokenHash(user.password), createdAt: now, expiresAt: new Date(now.getTime() + SESSION_SECONDS * 1000) };
+  const session: Session = { _id: tokenHash(token), userId: user._id, passwordVersion: tokenHash(user.password), authVersion: user.authVersion || 0, createdAt: now, expiresAt: new Date(now.getTime() + SESSION_SECONDS * 1000) };
   // A successful re-login rotates the browser's prior GoShorty session.
   if (validToken(previousToken)) await db.collection<Session>("goshorty_sessions").deleteOne({ _id: tokenHash(previousToken) });
   await db.collection<Session>("goshorty_sessions").insertOne(session);
@@ -105,8 +110,8 @@ export async function getCustomerSession(db: Db, token: string, now = new Date()
   if (!validToken(token)) return null;
   const session = await db.collection<Session>("goshorty_sessions").findOne({ _id: tokenHash(token), expiresAt: { $gt: now } });
   if (!session || !(session.userId instanceof ObjectId)) return null;
-  const user = await db.collection<Customer>("goshorty_users").findOne({ _id: session.userId, role: "Customer", project: "goshorty", status: "Active", $or: [{ expiresAt: null }, { expiresAt: { $gt: now } }] }, { projection: { fullName: 1, password: 1 } });
-  return user && typeof user.password === "string" && session.passwordVersion === tokenHash(user.password) ? { id: user._id.toString(), fullName: user.fullName || "" } : null;
+  const user = await db.collection<Customer>("goshorty_users").findOne({ _id: session.userId, role: "Customer", project: "goshorty", status: "Active", $or: [{ expiresAt: null }, { expiresAt: { $gt: now } }] }, { projection: { fullName: 1, password: 1, authVersion: 1 } });
+  return user && typeof user.password === "string" && session.passwordVersion === tokenHash(user.password) && (session.authVersion || 0) === (user.authVersion || 0) ? { id: user._id.toString(), fullName: user.fullName || "" } : null;
 }
 export async function revokeCustomerSession(db: Db, token: string): Promise<void> {
   if (validToken(token)) await db.collection<Session>("goshorty_sessions").deleteOne({ _id: tokenHash(token) });

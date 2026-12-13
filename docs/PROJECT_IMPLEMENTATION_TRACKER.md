@@ -225,12 +225,12 @@
 
 ## Q — Cross-project user management
 - ◐ Q01 Separate new GoShorty records into `goshorty_users` with `project: goshorty`; existing Cuvva records and creation remain unchanged and untagged. Full cross-project identity design remains outstanding.
-- ◐ Q02 Validate selected project and role server-side on GoShorty creation; cross-project update and other workflows remain outstanding.
+- ◐ Q02 Validate project, role, creator and allowed fields server-side for GoShorty creation and creator-scoped management; broader cross-project workflows remain outstanding.
 - ☐ Q03 Filter Cuvva lists to explicit Cuvva plus legacy missing-project records.
-- ◐ Q04 Add separate read-only GoShorty user list restricted to the authenticated creating Super Admin; broader project management remains outstanding.
-- ◐ Q05 Restrict GoShorty creation/listing to Super Admin; no GoShorty update endpoint exists. Cross-project tamper tests for future operations remain outstanding.
+- ◐ Q04 GoShorty directory reuses Account Controls with creator-scoped detail, edit, status and customer delete. GoShorty policy and permission workflows remain outstanding.
+- ◐ Q05 Restrict GoShorty creation and management to the creating Super Admin. Direct-ID and selected tamper tests pass; full security review remains outstanding.
 - ◐ Q06 Associate GoShorty Customer and Sub Admin records with authenticated creating Super Admin; GoShorty Sub Admin login, customer management and ownership workflows remain unimplemented.
-- ◐ Q07 Test isolated GoShorty creation, duplicate races, separate identity, creator spoofing and selected Cuvva direct-ID isolation; audit events, shared auth and full cross-project coverage remain outstanding.
+- ◐ Q07 Isolated tests cover GoShorty creation, creator/direct-ID isolation, management, suspension/session revocation and deletion; audit events, shared auth and full cross-project coverage remain outstanding.
 
 ## R — Cross-project policy management
 - ☐ R01 Provide an authorized single-select project choice for policy creation.
@@ -319,6 +319,7 @@
 
 ## Development history
 
+- 2026-11-30 — Added GoShorty creator-scoped Account Controls-style directory, detail, edit, status and confirmed customer deletion. Isolated API/auth tests and mocked desktop/mobile browser tests passed; GoShorty policy management remains unavailable, and ambiguous policy references block deletion.
 - 2026-11-30 — Added GoShorty Customer-only sign-in against `goshorty_users`, screenshot-based generic failure dialog and separate server-side sessions. Cuvva-created GoShorty Customer authenticated in an isolated shared test database; no live user data accessed. Account UI, MFA, recovery, production rate limiting and security review remain outstanding. User separately reported creating a GoShorty user in their own test database.
 
 - 2026-11-30 — Added explicit Cuvva/GoShorty Super Admin user creation, separate `goshorty_users` collection and creator-scoped read-only GoShorty list. Backend baseline and isolated Mongo/API tests, frontend build and mocked browser tests passed; no live database used. GoShorty login and policy integration remain unimplemented.
