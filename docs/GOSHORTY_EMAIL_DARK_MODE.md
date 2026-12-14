@@ -1,0 +1,13 @@
+# GoShorty email: Gmail dark-mode rendering
+
+> **Later clarification:** The user confirmed their lavender screenshots were the desired dark-mode reference and requested the same appearance in both modes. A later update adjusted mobile sizing; see `GOSHORTY_EMAIL_SAME_APPEARANCE.md`.
+
+The user observed that the Gmail app changed the GoShorty HTML email's lavender background to a dark color and changed light heading text, causing a mismatch with the supplied reference. Google documents mobile Gmail's automatic color adjustment and a light-only opt-out for Google accounts: https://developers.google.com/workspace/gmail/design/css#dark-theme.
+
+This incremental backend update adds lowercase `<meta name="color-scheme" content="light only">` and `<meta name="supported-color-schemes" content="light only">` in the GoShorty HTML head. The two declarations are the only changes to the HTML template compared with the previous email ZIP; they request the existing light design even when Gmail's interface is dark. Existing colors, text, links, dynamic values, inline image, email recipients, sending logic, Cuvva email and other UI remain unchanged. These declarations do not alter mail that was already delivered.
+
+Apply this ZIP over the previous `GoShorty-dynamic-policy-email-update.zip`, deploy/restart the backend, and use a newly generated email to check it in the Gmail app with a Gmail or Google Workspace account in both device modes. Do not use a real customer's policy for checks without authorization: policy create/update sends an email. Confirm rendering and readability across the full message. Screenshots cannot prove that Gmail will preserve every visual detail, and clients, accounts, and forwarded messages can process HTML differently. Google notes that Gmail extracts styles and metadata differently in forwarded/quoted messages. Non-Google accounts opened in the Gmail app and other mail clients may not honor this request. The original white-on-lavender design has limited contrast, so verify readability on actual devices.
+
+Validation performed here: isolated Node tests checked both tags in the GoShorty renderer and after local Nodemailer MIME generation, plus dynamic fields, inline artwork and SMTP classification. The Cuvva baseline backend suite and the isolated GoShorty policy API test passed. No real Gmail, actual inbox, SMTP submission or physical iPhone/Android rendering was tested. This is not a guarantee of pixel-identical results.
+
+Existing limitations remain: the app does not verify insurer issuance or payment, some link destinations and documents are not supplied, and the payment split uses the requested Cuvva formula. See `GOSHORTY_CONFIRMATION_EMAIL_LAYOUT.md`.

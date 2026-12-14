@@ -233,13 +233,13 @@
 - ◐ Q07 Isolated tests cover GoShorty creation, creator/direct-ID isolation, management, suspension/session revocation and deletion; audit events, shared auth and full cross-project coverage remain outstanding.
 
 ## R — Cross-project policy management
-- ☐ R01 Provide an authorized single-select project choice for policy creation.
-- ☐ R02 Dynamically load only clients belonging to the selected project.
-- ☐ R03 Independently validate selected client and administrator permissions on the backend.
-- ☐ R04 Explicitly tag each new policy with its selected project.
+- ◐ R01 Super Admin policy creation offers a required project choice; other roles and end-to-end acceptance remain outstanding.
+- ◐ R02 Super Admin selector loads Cuvva customers or creator-owned GoShorty customers separately; large-scale pagination acceptance remains outstanding.
+- ◐ R03 Dedicated GoShorty API validates Super Admin role, creator, project and Customer record. Concurrency and security review remain outstanding.
+- ◐ R04 New GoShorty administrative policy records are tagged and stored in a separate collection; Cuvva records remain unchanged.
 - ☐ R05 Treat legacy policies without a project as Cuvva; preserve their existing references.
-- ☐ R06 Scope policy listing, detail, updates, deletion, documents, reports and jobs by project.
-- ☐ R07 Test cross-project client selection, policy ID manipulation and normal user visibility.
+- ◐ R06 GoShorty Super Admin list/detail/edit/delete and live-policy vehicle history are isolated; approved documents, retention, vehicle-history archive, notifications and reports are not implemented.
+- ◐ R07 Disposable API tests cover selected ID, role and creator attacks; mocked desktop/mobile project switching passed. Production concurrency and complete authorization coverage remain outstanding.
 
 ## S — Security and authorization testing
 - ⚠ S01 Investigate the checked-in hard-coded Cuvva Super Admin seed credential and rotate/disable any affected production credential. Blocked: production access and operator approval are required; do not send secrets in chat.
@@ -317,8 +317,38 @@
 
 - ◐ V38 Implement video-based animated vehicle and driver checking sequence and example no-quotes screen as a clearly labeled demo. Browser test navigation, timer cancellation, retry buttons and draft restoration. Actual vehicle/driver checks, server-side validation, quote service and genuine result handling remain outstanding.
 
+- ◐ V39 Track the latest GoShorty temporary test-email attempt; a scoped retry endpoint remains in the backend, but its UI was removed at the user’s request (V40). The user reports receiving a live test email before the template update; our own tests used mock SMTP. Delivery events, durable outbox, exactly-once guarantees, final content and documents remain pending.
+
+- ☑ V40 Remove the pictured temporary test-email panel from GoShorty policy details without changing the backend mail behavior. Frontend build and mocked desktop/320–390px browser checks passed. User will supply final email and documents separately.
+
+- ◐ V41 Prepare the screenshot-based GoShorty email layout and dynamic fields; connected to GoShorty mail in V43. Actual insurer issuance/payment, approved breakdown, links and documents remain unverified.
+
+- ☑ V42 Fix GoShorty policy save returning to read-only detail after success, with duplicate-click protection and clearer unknown/refresh-failure handling. Mocked desktop/mobile browser tests and frontend build pass; Cuvva behavior remains unchanged.
+
+- ◐ V43 Connect GoShorty create/update email to the dynamic screenshot-based layout using the user-requested Cuvva fee formula. Mock SMTP, isolated Mongo/API and Cuvva backend tests pass. Real Gmail delivery and actual cover/payment are not verified; approved links/documents remain outstanding.
+
+- ◐ V44 Request the original light GoShorty email palette in dark-mode Gmail using Google’s light-only metadata. MIME and isolated API tests pass; actual Gmail/device rendering and accessibility remain unverified.
+
+- ◐ V45 Apply the user’s lavender screenshot reference to both email color schemes, with responsive sizing for the headline and policy details. Browser-mode layout and MIME tests pass; real Gmail/iPhone rendering remains unverified.
+
 ## Development history
 
+- 2026-11-30 — User clarified the screenshots are their desired dark-mode reference and requested the same appearance in both modes. Retained Gmail light-only metadata and adjusted mobile email sizing; checked locally in light/dark Chromium without claiming live Gmail verification.
+
+- 2026-11-30 — User reported the GoShorty email recolors in Gmail dark mode. Added Google-documented light-only metadata without changing email content or Cuvva. Real Gmail/mobile testing remains outstanding.
+
+- 2026-11-30 — At the user’s explicit request, connected the GoShorty confirmation layout to the separate GoShorty create/update mail path. No insurer/payment verification exists and no live customer mail was sent in testing; the requested copy should not be treated as evidence of cover.
+
+- 2026-11-30 — Investigated repeated GoShorty Save button: the edit query remained active after successful PATCH. Updated GoShorty-only navigation and tested success/error cases. Email remains unchanged; confirmation template is not connected because insurer issuance/payment is not established.
+
+- 2026-11-30 — Prepared a standalone GoShorty confirmation-email layout from supplied screenshots. The current policy flow is not insurer-integrated; the confirmation layout is not connected to sending. User will provide attachments later.
+
+- 2026-11-30 — Removed the temporary email panel and its manual-send button at the user’s request. Existing policy create/update email behavior remains; the user reports test email receipt. The requested final template and documents have not yet been supplied.
+
+- 2026-11-30 — Investigated reported missing GoShorty email and added persistent attempt status, actionable safe diagnostics and explicit scoped retry. Deployed cause and real delivery remain unverified; no live mail or database accessed.
+
+- 2026-11-30 — Fixed GoShorty policy vehicle lookup: selected GoShorty customer now enables the shared registration search, with a separate creator-scoped live-policy vehicle-history API. Isolated API and mocked desktop/mobile UI tests passed; deleted-policy history is not archived.
+- 2026-11-30 — Built a preliminary, separate GoShorty administrative policy flow, project selector, references and placeholder Resend email; isolated tests pass. Not insurer-integrated or production-ready; GoShorty documents, history/retention, concurrency safeguards and exact deletion parity remain outstanding.
 - 2026-11-30 — Added GoShorty creator-scoped Account Controls-style directory, detail, edit, status and confirmed customer deletion. Isolated API/auth tests and mocked desktop/mobile browser tests passed; GoShorty policy management remains unavailable, and ambiguous policy references block deletion.
 - 2026-11-30 — Added GoShorty Customer-only sign-in against `goshorty_users`, screenshot-based generic failure dialog and separate server-side sessions. Cuvva-created GoShorty Customer authenticated in an isolated shared test database; no live user data accessed. Account UI, MFA, recovery, production rate limiting and security review remain outstanding. User separately reported creating a GoShorty user in their own test database.
 
@@ -362,10 +392,10 @@
 
 ## Calculated checklist progress
 
-- Overall: 36/207 completed (17.4%); 36 in progress; 131 pending; 4 blocked
+- Overall: 38/214 completed (17.8%); 47 in progress; 125 pending; 4 blocked
 - Initial analysis (section A): 11/14 completed (78.6%); 0 in progress; 3 pending; 0 blocked
-- GoShorty work (sections B–L and current increment V): 24/118 completed (20.3%); 23 in progress; 68 pending; 3 blocked
-- Cuvva compatibility and administration (sections O–R): 1/29 completed (3.4%); 6 in progress; 22 pending; 0 blocked
+- GoShorty work (sections B–L and current increment V): 26/125 completed (20.8%); 28 in progress; 68 pending; 3 blocked
+- Cuvva compatibility and administration (sections O–R): 1/29 completed (3.4%); 12 in progress; 16 pending; 0 blocked
 - Shared integration, security and final deployment (sections M, N, S, T): 0/46 completed (0.0%); 7 in progress; 38 pending; 1 blocked
 
 Percentages count equally weighted checklist tasks, not project effort; completed source analysis and baseline checks must not be interpreted as implemented features.
