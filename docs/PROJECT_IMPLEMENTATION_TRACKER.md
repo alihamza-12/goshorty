@@ -331,7 +331,19 @@
 
 - ◐ V45 Apply the user’s lavender screenshot reference to both email color schemes, with responsive sizing for the headline and policy details. Browser-mode layout and MIME tests pass; real Gmail/iPhone rendering remains unverified.
 
+- ◐ V46 Prepare GoShorty London policy status and countdown calculations; GoShorty-only policy validation uses London instants. Customer policy feed and screenshot-based home screen remain pending. The standalone frontend clock groundwork is not included in the backend-only final ZIP.
+
+- ◐ V47 GoShorty-only UK policy status and 20-day retention jobs, separate history and audit, isolated failure/concurrency tests; deployment verification and customer timer remain pending.
+
+- ◐ V48 Recheck GoShorty vehicle history retention against Cuvva; test multiple historical policies, ownership isolation and accelerated cron callbacks. Production verification remains pending.
+
 ## Development history
+
+- 2026-11-30 — Confirmed GoShorty retention preserves vehicle history before deletion, including policy counts and latest policy across live/archived records. Added an isolated accelerated real-cron test; no live production cron or database used.
+
+- 2026-11-30 — Added independent GoShorty lifecycle cron and history archive, matching Cuvva status/retention conventions. Tested with disposable MongoDB, not production. UI and customer policy feed remain pending; automatic deletion requires verified backup and operator review.
+
+- 2026-11-30 — Reviewed fresh GoShorty and Cuvva policy-time paths. Added GoShorty clock groundwork and London-time validation, tested across three process timezones and isolated API tests. No customer timer or production test yet; quote picker remains device-local.
 
 - 2026-11-30 — User clarified the screenshots are their desired dark-mode reference and requested the same appearance in both modes. Retained Gmail light-only metadata and adjusted mobile email sizing; checked locally in light/dark Chromium without claiming live Gmail verification.
 
@@ -392,9 +404,9 @@
 
 ## Calculated checklist progress
 
-- Overall: 38/214 completed (17.8%); 47 in progress; 125 pending; 4 blocked
+- Overall: 38/217 completed (17.5%); 50 in progress; 125 pending; 4 blocked
 - Initial analysis (section A): 11/14 completed (78.6%); 0 in progress; 3 pending; 0 blocked
-- GoShorty work (sections B–L and current increment V): 26/125 completed (20.8%); 28 in progress; 68 pending; 3 blocked
+- GoShorty work (sections B–L and current increment V): 26/128 completed (20.3%); 31 in progress; 68 pending; 3 blocked
 - Cuvva compatibility and administration (sections O–R): 1/29 completed (3.4%); 12 in progress; 16 pending; 0 blocked
 - Shared integration, security and final deployment (sections M, N, S, T): 0/46 completed (0.0%); 7 in progress; 38 pending; 1 blocked
 
