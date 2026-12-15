@@ -167,3 +167,10 @@ body { background: #1c1e2b; color: #fff; font-family: Arial, Helvetica, sans-ser
 .home-typing .or-divider { top:47%; }
 .home-typing .quote-button { top:51.6%; }
 .home-typing .sign-in-button { top:58.6%; }
+
+/* The startup animation is held while session/home data is being checked. */
+.startup-gate .splash{position:fixed;inset:0;z-index:100;background:#1c1e2b;animation:none;visibility:visible;pointer-events:auto}
+.startup-gate .splash-wordmark{animation:none}
+.startup-error{min-height:100dvh;max-width:430px;margin:auto;padding:40px 24px;background:#1c1e2b;color:white;display:grid;place-content:center;gap:18px;text-align:center}
+.startup-error button{border:1px solid #baf4cb;border-radius:30px;background:#69e99b;color:#18201c;padding:12px 28px}
+@media(prefers-reduced-motion:reduce){.startup-gate .splash{display:block}.startup-gate .splash-lines{display:none}.startup-gate .splash-name b{animation:none;opacity:1}.startup-gate .splash-underline{animation:none}}

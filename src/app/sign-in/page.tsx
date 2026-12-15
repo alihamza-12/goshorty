@@ -2,9 +2,11 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Divider, FlowShell } from "@/components/FlowShell";
 
 export default function SignIn() {
+  const router=useRouter();
   const [email,setEmail]=useState(""); const [password,setPassword]=useState(""); const [message,setMessage]=useState("");
   const [busy,setBusy]=useState(false); const [showInvalid,setShowInvalid]=useState(false);
   const okRef=useRef<HTMLButtonElement>(null);
@@ -23,7 +25,7 @@ export default function SignIn() {
       if(response.status===401){setShowInvalid(true);return}
       if(response.status===429){setMessage("Too many attempts. Please try again later.");return}
       if(!response.ok){setMessage("Sign in is temporarily unavailable. Please try again later.");return}
-      setPassword("");setMessage("Signed in successfully. Your account screen is coming next.");
+      setPassword("");router.replace("/account");
     }catch{setMessage("Sign in is temporarily unavailable. Please try again later.")}
     finally{setBusy(false)}
   }

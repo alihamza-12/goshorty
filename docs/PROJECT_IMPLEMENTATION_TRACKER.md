@@ -337,7 +337,11 @@
 
 - ◐ V48 Recheck GoShorty vehicle history retention against Cuvva; test multiple historical policies, ownership isolation and accelerated cron callbacks. Production verification remains pending.
 
+- ◐ V49 GoShorty signed-in home first part: owned policies, UK timer, scoped loyalty balance API and incident screens. Unshown incident steps, policy actions, other navigation and production validation remain pending.
+
 ## Development history
+
+- 2026-11-30 — Added the first signed-in home and incident screens using the supplied references. User specified policies should stand in for quotes and requested a points collection/API. Tested with fabricated accounts, isolated MongoDB and browser tests; no real phone or production data.
 
 - 2026-11-30 — Confirmed GoShorty retention preserves vehicle history before deletion, including policy counts and latest policy across live/archived records. Added an isolated accelerated real-cron test; no live production cron or database used.
 
@@ -404,9 +408,9 @@
 
 ## Calculated checklist progress
 
-- Overall: 38/217 completed (17.5%); 50 in progress; 125 pending; 4 blocked
+- Overall: 38/218 completed (17.4%); 51 in progress; 125 pending; 4 blocked
 - Initial analysis (section A): 11/14 completed (78.6%); 0 in progress; 3 pending; 0 blocked
-- GoShorty work (sections B–L and current increment V): 26/128 completed (20.3%); 31 in progress; 68 pending; 3 blocked
+- GoShorty work (sections B–L and current increment V): 26/129 completed (20.2%); 32 in progress; 68 pending; 3 blocked
 - Cuvva compatibility and administration (sections O–R): 1/29 completed (3.4%); 12 in progress; 16 pending; 0 blocked
 - Shared integration, security and final deployment (sections M, N, S, T): 0/46 completed (0.0%); 7 in progress; 38 pending; 1 blocked
 

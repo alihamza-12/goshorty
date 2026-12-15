@@ -1,9 +1,9 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import HomeScreen from "@/components/HomeScreen";
-import SplashScreen from "@/components/SplashScreen";
+import StartupGate from "@/components/StartupGate";
 
 type NavigationState = { hasVisitedAnotherScreen: boolean; forward: boolean };
 const NavigationContext = createContext<NavigationState>({ hasVisitedAnotherScreen: false, forward: false });
@@ -42,10 +42,25 @@ export function useForwardNavigation() { return useContext(NavigationContext).fo
 
 export function HomeEntry() {
   const { hasVisitedAnotherScreen } = useContext(NavigationContext);
-  return (
-    <div className="relative mx-auto min-h-dvh w-full max-w-[430px] overflow-hidden bg-[#1C1E2B] shadow-2xl">
-      <HomeScreen skipStartup={hasVisitedAnotherScreen} />
-      {!hasVisitedAnotherScreen && <SplashScreen />}
-    </div>
-  );
+  const router = useRouter();
+  const [state, setState] = useState<"checking"|"signed-out"|"error">("checking");
+  const [attempt,setAttempt] = useState(0);
+  useEffect(() => {
+    const controller=new AbortController(); let cancelled=false;
+    const timeout=window.setTimeout(()=>controller.abort(),10000);
+    const wait=new Promise<void>(resolve=>window.setTimeout(resolve,hasVisitedAnotherScreen?0:2100));
+    async function check(){
+      try {
+        const response=await fetch('/api/auth/session',{credentials:'same-origin',cache:'no-store',signal:controller.signal});
+        await wait; if(cancelled)return;
+        if(response.ok){router.replace('/account');return;}
+        if(response.status===401){setState('signed-out');return;}
+        setState('error');
+      }catch {await wait;if(!cancelled)setState('error');}finally{window.clearTimeout(timeout)}
+    }
+    void check(); return()=>{cancelled=true;window.clearTimeout(timeout);controller.abort()};
+  },[router,hasVisitedAnotherScreen,attempt]);
+  if(state==='checking')return <StartupGate/>;
+  if(state==='error')return <main className="startup-error"><p role="alert">Unable to check your session. Please check your connection and try again.</p><button onClick={()=>{setState('checking');setAttempt(x=>x+1)}}>Try again</button></main>;
+  return <div className="relative mx-auto min-h-dvh w-full max-w-[430px] overflow-hidden bg-[#1C1E2B] shadow-2xl"><HomeScreen skipStartup/></div>;
 }
