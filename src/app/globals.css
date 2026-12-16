@@ -178,14 +178,12 @@ body { background: #1c1e2b; color: #fff; font-family: Arial, Helvetica, sans-ser
 .startup-error button{border:1px solid #baf4cb;border-radius:30px;background:#69e99b;color:#18201c;padding:12px 28px}
 @media(prefers-reduced-motion:reduce){.startup-fallback{animation:none;visibility:visible}.startup-gate .splash{display:block}.startup-gate .splash-lines{display:none}.startup-gate .splash-wordmark{animation:none}.startup-gate .splash-name b{animation:none;opacity:1}.startup-gate .splash-underline{animation:none}}
 
-/* Keep the previous screen visible, dimmed and non-interactive during loading. */
-.loading-overlay{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.38);outline:0;pointer-events:auto;touch-action:none}
-.navigation-snapshot{position:fixed;inset:0;z-index:2147482999;overflow:hidden;background:#1c1e2b;pointer-events:none}
-.navigation-snapshot-content{position:relative}
-.navigation-snapshot *{animation:none!important;transition:none!important}
-.loading-overlay-spinner{position:relative;z-index:1;box-sizing:border-box;width:37px;height:37px;border:3px solid #4abb68;border-right-color:transparent;border-radius:50%;animation:loading-overlay-spin .85s linear infinite}
-@keyframes loading-overlay-spin{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){.loading-overlay-spinner{animation:none}}
+/* A small green arc only where page data is still loading. */
+.page-loading{display:flex;align-items:center;justify-content:center;min-height:60px;pointer-events:none}
+.page-loading-centered{position:fixed;inset:0;z-index:10;min-height:100dvh}
+.page-loading-spinner{display:block;box-sizing:border-box;width:37px;height:37px;border:3px solid #4abb68;border-right-color:transparent;border-radius:50%;animation:page-loading-spin .85s linear infinite}
+@keyframes page-loading-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.page-loading-spinner{animation:none}}
 
-/* Concurrent navigation and request loaders share one visible overlay. */
-.loading-overlay:not([style*="display: none"]) ~ .loading-overlay:not([style*="display: none"]){visibility:hidden;pointer-events:none}
+.page-loading-error{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:11;width:min(90%,360px);padding:20px;border-radius:16px;background:#fff;color:#1c1e2b;box-shadow:0 5px 20px #0005;text-align:center}
+.page-loading-error button{margin-top:12px;border:1px solid #baf4cb;border-radius:30px;background:#69e99b;color:#18201c;padding:10px 24px}

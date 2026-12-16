@@ -8,10 +8,10 @@ try{
  for(const reduced of [false,true]){
   const p=await browser.newPage({viewport:{width:390,height:844},reducedMotion:reduced?'reduce':'no-preference'});
   await p.route('**/api/auth/session',async r=>{await new Promise(done=>setTimeout(done,3500));await r.fulfill({status:401,body:'{}'})});
-  await p.goto(`http://127.0.0.1:${port}/`);await p.locator('.startup-gate .splash').waitFor();assert.equal(await p.locator('.startup-spinner').count(),0);assert.equal(await p.locator('.loading-overlay:visible').count(),0);
+  await p.goto(`http://127.0.0.1:${port}/`);await p.locator('.startup-gate .splash').waitFor();assert.equal(await p.locator('.startup-spinner').count(),0);assert.equal(await p.locator('.page-loading:visible').count(),0);
   const animation=await p.locator('.startup-gate .splash-wordmark').evaluate(e=>{const s=getComputedStyle(e);return {name:s.animationName,delay:s.animationDelay,duration:s.animationDuration}});assert.equal(animation.name,reduced?'none':'wordmark-out');if(!reduced){assert.equal(animation.delay,'0.75s');assert.equal(animation.duration,'0.3s')}
   const line=await p.locator('.startup-gate .splash-lines').evaluate(e=>getComputedStyle(e).display);assert.equal(line==='none',reduced);
-  await p.locator('.startup-gate').waitFor({state:'detached'});await p.locator('.loading-overlay:visible').waitFor();assert.equal(await p.locator('.loading-shimmer').count(),0);assert(await p.locator('.loading-overlay-spinner').isVisible());assert.equal(await p.locator('.startup-spinner').count(),0);
+  await p.locator('.startup-gate').waitFor({state:'detached'});await p.locator('.page-loading:visible').waitFor();assert.equal(await p.locator('.loading-shimmer').count(),0);assert(await p.locator('.page-loading-spinner').isVisible());assert.equal(await p.locator('.startup-spinner').count(),0);
   await p.getByRole('link',{name:'Already have an account? Sign in'}).waitFor();await p.close();
  }
  const p=await browser.newPage({viewport:{width:390,height:844}});await p.route('**/api/auth/session',r=>r.fulfill({status:401,body:'{}'}));

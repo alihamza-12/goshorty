@@ -1,15 +1,15 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import HomeScreen from "@/components/HomeScreen";
 import StartupGate from "@/components/StartupGate";
-import LoadingOverlay, {captureNavigationSnapshot,clearNavigationSnapshot,finishNavigationSnapshot} from "@/components/LoadingOverlay";
+import LoadingOverlay from "@/components/LoadingOverlay";
 import {StartupVisibilityContext} from "@/components/StartupVisibilityContext";
 import {clearAccountSessionData} from "@/components/quote/storage";
 
-type NavigationState = { hasVisitedAnotherScreen: boolean; forward: boolean; authenticatedId: string | null; markAuthenticated: (id:string)=>void; sessionLost: ()=>void; beginNavigation:(href:string,fromPath?:string)=>void };
-const NavigationContext = createContext<NavigationState>({ hasVisitedAnotherScreen: false, forward: false, authenticatedId:null, markAuthenticated:()=>{},sessionLost:()=>{},beginNavigation:()=>{} });
+type NavigationState = { hasVisitedAnotherScreen: boolean; forward: boolean; authenticatedId: string | null; markAuthenticated: (id:string)=>void; sessionLost: ()=>void };
+const NavigationContext = createContext<NavigationState>({ hasVisitedAnotherScreen: false, forward: false, authenticatedId:null, markAuthenticated:()=>{},sessionLost:()=>{} });
 
 /** Track navigation only for this app load; a fresh load retains the original startup. */
 export function AppNavigation({ children }: { children: ReactNode }) {
@@ -17,8 +17,6 @@ export function AppNavigation({ children }: { children: ReactNode }) {
   const [hasVisitedAnotherScreen, setHasVisitedAnotherScreen] = useState(false);
   const [forward, setForward] = useState(false);
   const [opening,setOpening]=useState(true);
-  const [navigating,setNavigating]=useState(false);
-  const navRef=useRef<{from:string;to:string;started:number;timer:number}|null>(null);
   useEffect(()=>{
     let cancelled=false;
     const finish=()=>{if(!cancelled)setOpening(false)};
@@ -29,31 +27,12 @@ export function AppNavigation({ children }: { children: ReactNode }) {
     if(!reduced&&animation)void animation.finished.then(finish,()=>{});
     return()=>{cancelled=true;window.clearTimeout(timer)};
   },[]);
-  const beginNavigation=useCallback((href:string,fromPath?:string)=>{
-    try{
-      const url=new URL(href,window.location.href);if(url.origin!==window.location.origin)return;
-      const from=fromPath??window.location.pathname, current=window.location.pathname+window.location.search;
-      if(url.pathname===from && (fromPath!==undefined||url.pathname+url.search===current))return;
-      if(navRef.current)window.clearTimeout(navRef.current.timer);
-      captureNavigationSnapshot();
-      const started=Date.now(),entry={from,to:url.pathname,started,timer:0};
-      entry.timer=window.setTimeout(()=>{if(navRef.current===entry){navRef.current=null;setNavigating(false);finishNavigationSnapshot()}},8000);
-      navRef.current=entry;setNavigating(true);
-    }catch{}
-  },[]);
-  useEffect(()=>{
-    const entry=navRef.current;if(!entry)return;
-    if(pathname===entry.from&&entry.to!==entry.from)return;
-    window.clearTimeout(entry.timer);
-    entry.timer=window.setTimeout(()=>{if(navRef.current===entry){navRef.current=null;setNavigating(false);finishNavigationSnapshot()}},Math.max(0,300-(Date.now()-entry.started)));
-  },[pathname,navigating]);
-  useEffect(()=>()=>{if(navRef.current)window.clearTimeout(navRef.current.timer)},[]);
   const router=useRouter();
   const [authenticatedId,setAuthenticatedId]=useState<string|null>(null);
   const [lost,setLost]=useState(false);
   const [sessionError,setSessionError]=useState(false);
   const idRef=useRef<string|null>(null), lostRef=useRef(false);
-  const sessionLost=useCallback(()=>{if(lostRef.current)return;clearNavigationSnapshot();lostRef.current=true;if(idRef.current)clearAccountSessionData(idRef.current);idRef.current=null;setAuthenticatedId(null);setSessionError(false);setLost(true);router.replace('/');},[router]);
+  const sessionLost=useCallback(()=>{if(lostRef.current)return;lostRef.current=true;if(idRef.current)clearAccountSessionData(idRef.current);idRef.current=null;setAuthenticatedId(null);setSessionError(false);setLost(true);router.replace('/');},[router]);
   const markAuthenticated=useCallback((id:string)=>{if(!/^[a-f0-9]{24}$/i.test(id)||lostRef.current)return;if(idRef.current&&idRef.current!==id){sessionLost();return}idRef.current=id;setAuthenticatedId(id)},[sessionLost]);
   useEffect(()=>{if(pathname==='/'&&lostRef.current){lostRef.current=false;queueMicrotask(()=>setLost(false))}},[pathname]);
   useEffect(()=>{
@@ -87,36 +66,28 @@ export function AppNavigation({ children }: { children: ReactNode }) {
       if (!(element instanceof HTMLAnchorElement) || element.origin !== window.location.origin || element.target || element.hasAttribute("download")) return;
       const isBack = element.classList.contains("flow-back") || element.classList.contains("scan-close") || element.classList.contains("flow-new-quote") || element.pathname === "/";
       setForward(!isBack);
-      beginNavigation(element.href);
     };
-    const onHistoryNavigation = () => {setForward(false);beginNavigation(window.location.href,pathname)};
+    const onHistoryNavigation = () => {setForward(false)};
     document.addEventListener("click", onClick, true);
     window.addEventListener("popstate", onHistoryNavigation);
     return () => {
       document.removeEventListener("click", onClick, true);
       window.removeEventListener("popstate", onHistoryNavigation);
     };
-  }, [beginNavigation,pathname]);
+  }, []);
 
   // Always render the route on the initial render so Next.js can validate its
   // segment. The splash blocks visibility and interaction until startup ends;
   // customer data still comes exclusively from authenticated server APIs.
-  return <NavigationContext.Provider value={{ hasVisitedAnotherScreen, forward,authenticatedId,markAuthenticated,sessionLost,beginNavigation }}><StartupVisibilityContext.Provider value={opening}>
-    <div data-app-screen hidden={opening} inert={opening} style={opening?undefined:{display:'contents'}}>{lost ? <LoadingOverlay/> : sessionError&&authenticatedId&&(pathname==='/account'||pathname==='/quote') ? <main className="startup-error"><p role="alert">Unable to verify your session. Please check your connection and try again.</p><button onClick={()=>window.dispatchEvent(new Event('goshorty-session-recheck'))}>Try again</button></main> : children}{navigating&&!lost&&<LoadingOverlay/>}</div>
+  return <NavigationContext.Provider value={{ hasVisitedAnotherScreen, forward,authenticatedId,markAuthenticated,sessionLost }}><StartupVisibilityContext.Provider value={opening}>
+    <div data-app-screen hidden={opening} inert={opening} style={opening?undefined:{display:'contents'}}>{lost ? <><div inert><HomeScreen skipStartup suppressHistory/></div><LoadingOverlay centered/></> : sessionError&&authenticatedId&&(pathname==='/account'||pathname==='/quote') ? <main className="startup-error"><p role="alert">Unable to verify your session. Please check your connection and try again.</p><button onClick={()=>window.dispatchEvent(new Event('goshorty-session-recheck'))}>Try again</button></main> : children}</div>
     {opening&&<StartupGate/>}
   </StartupVisibilityContext.Provider></NavigationContext.Provider>;
 }
 
 export function useForwardNavigation() { return useContext(NavigationContext).forward; }
 export function useAccountSession(){return useContext(NavigationContext)}
-/** Use for programmatic route changes so they receive the same spinner as links. */
-export function useNavigationRouter(){
-  const router=useRouter();const {beginNavigation}=useContext(NavigationContext);
-  return useMemo(()=>({...router,
-    push:(...args:Parameters<typeof router.push>)=>{beginNavigation(args[0]);router.push(...args)},
-    replace:(...args:Parameters<typeof router.replace>)=>{beginNavigation(args[0]);router.replace(...args)},
-  }),[router,beginNavigation]);
-}
+export function useNavigationRouter(){return useRouter()}
 
 export function HomeEntry() {
   const { markAuthenticated } = useContext(NavigationContext);
@@ -137,7 +108,7 @@ export function HomeEntry() {
     }
     void check(); return()=>{cancelled=true;window.clearTimeout(timeout);controller.abort()};
   },[router,attempt,markAuthenticated]);
-  if(state==='checking')return <LoadingOverlay/>;
+  if(state==='checking')return <><div inert><HomeScreen skipStartup suppressHistory/></div><LoadingOverlay centered/></>;
   if(state==='error')return <main className="startup-error"><p role="alert">Unable to check your session. Please check your connection and try again.</p><button onClick={()=>{setState('checking');setAttempt(x=>x+1)}}>Try again</button></main>;
   return <div className="relative mx-auto min-h-dvh w-full max-w-[430px] overflow-hidden bg-[#1C1E2B] shadow-2xl"><HomeScreen skipStartup/></div>;
 }

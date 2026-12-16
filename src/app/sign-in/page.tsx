@@ -1,9 +1,9 @@
 "use client";
+import LoadingOverlay from '@/components/LoadingOverlay';
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useNavigationRouter } from "@/components/AppNavigation";
-import LoadingOverlay from "@/components/LoadingOverlay";
 import { Divider, FlowShell } from "@/components/FlowShell";
 
 export default function SignIn() {
@@ -11,6 +11,8 @@ export default function SignIn() {
   const [email,setEmail]=useState(""); const [password,setPassword]=useState(""); const [message,setMessage]=useState("");
   const [busy,setBusy]=useState(false); const [showInvalid,setShowInvalid]=useState(false);
   const okRef=useRef<HTMLButtonElement>(null);
+  const requestRef=useRef<AbortController|null>(null);
+  useEffect(()=>()=>requestRef.current?.abort(),[]);
   useEffect(()=>{
     if(!showInvalid) return;
     const previous=document.activeElement instanceof HTMLElement?document.activeElement:null;
@@ -21,19 +23,21 @@ export default function SignIn() {
   },[showInvalid]);
   async function signIn(event:React.FormEvent<HTMLFormElement>){
     event.preventDefault();if(busy)return;setBusy(true);setMessage("");
+    const controller=new AbortController();requestRef.current=controller;
     try{
-      const response=await fetch("/api/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,password}),cache:"no-store",credentials:"same-origin"});
+      const response=await fetch("/api/auth/login",{signal:controller.signal,method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,password}),cache:"no-store",credentials:"same-origin"});
+      if(controller.signal.aborted)return;
       if(response.status===401){setShowInvalid(true);return}
       if(response.status===429){setMessage("Too many attempts. Please try again later.");return}
       if(!response.ok){setMessage("Sign in is temporarily unavailable. Please try again later.");return}
       setPassword("");router.replace("/account");
-    }catch{setMessage("Sign in is temporarily unavailable. Please try again later.")}
-    finally{setBusy(false)}
+    }catch{if(!controller.signal.aborted)setMessage("Sign in is temporarily unavailable. Please try again later.")}
+    finally{if(requestRef.current===controller)requestRef.current=null;if(!controller.signal.aborted)setBusy(false)}
   }
   const emailOk=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
   return <FlowShell title="Be on your way" subtitle="Enter your details, or sign in with Apple or Google, below." back="/">
-    {busy&&<LoadingOverlay/>}
-    <form className="flow-card sign-card" onSubmit={signIn}>
+    {busy&&<LoadingOverlay centered/>}
+    <form className="flow-card sign-card" onSubmit={signIn} aria-busy={busy}>
       <label className="flow-field">Email<input type="email" placeholder="Enter your email address" value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email" required /></label>
       <label className="flow-field">Password<input type="password" placeholder="Enter your password" value={password} onChange={e=>setPassword(e.target.value)} autoComplete="current-password" required /></label>
       <button className="flow-action" type="submit" disabled={busy || !emailOk || !password.trim()}>Sign In</button>
