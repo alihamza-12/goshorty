@@ -168,18 +168,11 @@ body { background: #1c1e2b; color: #fff; font-family: Arial, Helvetica, sans-ser
 .home-typing .quote-button { top:51.6%; }
 .home-typing .sign-in-button { top:58.6%; }
 
-/* The startup animation is held while session/home data is being checked. */
+/* Show the original startup animation on a full page load. */
 .startup-gate .splash{position:fixed;inset:0;z-index:100;background:#1c1e2b;animation:none;visibility:visible;pointer-events:auto}
-.startup-gate .splash-wordmark{animation:none}
 .startup-error{min-height:100dvh;max-width:430px;margin:auto;padding:40px 24px;background:#1c1e2b;color:white;display:grid;place-content:center;gap:18px;text-align:center}
 .startup-error button{border:1px solid #baf4cb;border-radius:30px;background:#69e99b;color:#18201c;padding:12px 28px}
-@media(prefers-reduced-motion:reduce){.startup-gate .splash{display:block}.startup-gate .splash-lines{display:none}.startup-gate .splash-name b{animation:none;opacity:1}.startup-gate .splash-underline{animation:none}}
-
-/* After the wordmark animation, indicate ongoing loading rather than freezing. */
-.startup-spinner{position:fixed;z-index:101;left:50%;top:calc(47.5% + 54px);width:25px;height:25px;border:2px solid #ffffff33;border-top-color:#65e8a3;border-right-color:#4c9cf5;border-radius:50%;pointer-events:none;animation:startup-spinner-turn .85s linear infinite,startup-spinner-show .2s ease .9s both}
-@keyframes startup-spinner-turn{from{transform:translateX(-50%) rotate(0)}to{transform:translateX(-50%) rotate(360deg)}}
-@keyframes startup-spinner-show{from{opacity:0}to{opacity:1}}
-@media(prefers-reduced-motion:reduce){.startup-spinner{animation:none;transform:translateX(-50%);opacity:1}}
+@media(prefers-reduced-motion:reduce){.startup-gate .splash{display:block}.startup-gate .splash-lines{display:none}.startup-gate .splash-wordmark{animation:none}.startup-gate .splash-name b{animation:none;opacity:1}.startup-gate .splash-underline{animation:none}}
 
 /* In-app loading: green arc over the current darkened screen, separate from startup. */
 .loading-overlay{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(20,21,31,.90);outline:0;pointer-events:auto}

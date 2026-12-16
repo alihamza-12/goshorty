@@ -8,7 +8,10 @@ try{
  for(const reduced of [false,true]){
   const p=await browser.newPage({viewport:{width:390,height:844},reducedMotion:reduced?'reduce':'no-preference'});
   await p.route('**/api/auth/session',async r=>{await new Promise(done=>setTimeout(done,3500));await r.fulfill({status:401,body:'{}'})});
-  await p.goto(`http://127.0.0.1:${port}/`);await p.waitForTimeout(1450);const spinner=p.locator('.startup-spinner');assert(await spinner.isVisible());const state=await spinner.evaluate(e=>({opacity:getComputedStyle(e).opacity,animation:getComputedStyle(e).animationName,box:e.getBoundingClientRect().toJSON()}));assert.equal(Number(state.opacity),1);assert(reduced?state.animation==='none':state.animation.includes('startup-spinner-turn'));assert(state.box.top>0&&state.box.bottom<844);
+  await p.goto(`http://127.0.0.1:${port}/`);await p.locator('.startup-gate .splash').waitFor();assert.equal(await p.locator('.startup-spinner').count(),0);assert.equal(await p.locator('.loading-overlay:visible').count(),0);
+  const animation=await p.locator('.startup-gate .splash-wordmark').evaluate(e=>getComputedStyle(e).animationName);assert.equal(animation,reduced?'none':'wordmark-out');
+  const line=await p.locator('.startup-gate .splash-lines').evaluate(e=>getComputedStyle(e).display);assert.equal(line==='none',reduced);
+  await p.locator('.startup-gate').waitFor({state:'detached'});await p.locator('.loading-overlay:visible').waitFor();assert.equal(await p.locator('.startup-spinner').count(),0);
   await p.getByRole('link',{name:'Already have an account? Sign in'}).waitFor();await p.close();
  }
  const p=await browser.newPage({viewport:{width:390,height:844}});await p.route('**/api/auth/session',r=>r.fulfill({status:401,body:'{}'}));
@@ -22,5 +25,5 @@ try{
  await change('TEST002');await p.getByRole('heading',{name:'BMW Example'}).waitFor();await p.waitForTimeout(1900);assert.match(await p.locator('.q-vehicle .q-mark img').getAttribute('src'),/manufacturer-logos\/bmw/i);assert.equal(await p.locator('.q-vehicle .q-logo-word').count(),0);
  await change('TEST004');await p.getByRole('heading',{name:'Ford Example'}).waitFor();await p.waitForFunction(()=>document.querySelector('.q-vehicle .q-mark img')?.getAttribute('src')?.includes('/Strata/Manufacturer_logos/ford.png'));
  await p.getByRole('button',{name:'Change Vehicle'}).click();assert(await p.locator('.q-recent-item img[alt="Vauxhall logo"]').isVisible());await p.locator('.q-change').getByLabel('Vehicle registration').fill('TEST003');await p.locator('.q-change').getByRole('button',{name:'Find vehicle'}).click();await p.getByRole('heading',{name:'UNLISTED MAKE Example'}).waitFor();assert.equal(await p.locator('.q-vehicle .q-mark').textContent(),'UNLISTED MAKE');assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
- console.log('PASS delayed startup, reduced motion, SVG flag, local/failed remote logos, unknown make and vehicle switching');await p.close();
+ console.log('PASS original startup without extra spinner, slow request, reduced motion, SVG flag, local/failed remote logos, unknown make and vehicle switching');await p.close();
 }finally{if(browser)await browser.close();server.kill('SIGTERM')}
