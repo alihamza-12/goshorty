@@ -22,7 +22,7 @@
 
 .ah-help li:before{content:none}.ah-help-icon{position:absolute;top:0;left:0;width:34px;height:34px;display:grid;place-items:center;background:#373a59;color:white;border-radius:7px}.ah-help-icon svg{width:24px;height:24px}
 
-.ah-points>span{display:grid;place-items:center;align-self:stretch;min-width:82px;padding:15px;margin-right:16px}.ah-points>span svg{width:46px;height:46px}
+.ah-points>span{display:grid;place-items:center;align-self:stretch;min-width:82px;padding:15px;margin-right:16px;border-radius:20px}.ah-points>span svg{width:46px;height:46px}
 .ah-calendar h3{position:relative;margin:0;height:90px}.ah-cal-edit{position:absolute;right:0;bottom:12px;padding:3px;background:none;border:0;color:white}.ah-cal-edit svg{width:22px;height:22px;display:block}.ah-cal-month{flex:1;min-width:0}.ah-cal-head .ah-cal-month-toggle{padding:0;text-align:left;font:700 16px Georgia;color:#c4c3ca}.ah-cal-month input,.ah-cal-manual input{max-width:100%;color:#fff;background:#282b3c;border:1px solid #737589;border-radius:6px;padding:5px;color-scheme:dark}.ah-cal-manual{display:flex;align-items:center;gap:10px;font-size:12px;padding-bottom:8px}
 
 .ah-recent-list{display:flex;gap:8px;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:none}.ah-recent-list::-webkit-scrollbar{display:none}.ah-recent-list .ah-recent-car{flex:0 0 185px;min-width:0}.ah-recent-warning{color:#ffd994;font-size:11px;margin:8px 0 0}

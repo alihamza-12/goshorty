@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { usePathname, useRouter } from "next/navigation";
 import HomeScreen from "@/components/HomeScreen";
 import StartupGate from "@/components/StartupGate";
-import LoadingOverlay from "@/components/LoadingOverlay";
+import LoadingOverlay, {captureNavigationSnapshot,clearNavigationSnapshot,finishNavigationSnapshot} from "@/components/LoadingOverlay";
 import {StartupVisibilityContext} from "@/components/StartupVisibilityContext";
 import {clearAccountSessionData} from "@/components/quote/storage";
 
@@ -35,8 +35,9 @@ export function AppNavigation({ children }: { children: ReactNode }) {
       const from=fromPath??window.location.pathname, current=window.location.pathname+window.location.search;
       if(url.pathname===from && (fromPath!==undefined||url.pathname+url.search===current))return;
       if(navRef.current)window.clearTimeout(navRef.current.timer);
+      captureNavigationSnapshot();
       const started=Date.now(),entry={from,to:url.pathname,started,timer:0};
-      entry.timer=window.setTimeout(()=>{if(navRef.current===entry){navRef.current=null;setNavigating(false)}},8000);
+      entry.timer=window.setTimeout(()=>{if(navRef.current===entry){navRef.current=null;setNavigating(false);finishNavigationSnapshot()}},8000);
       navRef.current=entry;setNavigating(true);
     }catch{}
   },[]);
@@ -44,7 +45,7 @@ export function AppNavigation({ children }: { children: ReactNode }) {
     const entry=navRef.current;if(!entry)return;
     if(pathname===entry.from&&entry.to!==entry.from)return;
     window.clearTimeout(entry.timer);
-    entry.timer=window.setTimeout(()=>{if(navRef.current===entry){navRef.current=null;setNavigating(false)}},Math.max(0,300-(Date.now()-entry.started)));
+    entry.timer=window.setTimeout(()=>{if(navRef.current===entry){navRef.current=null;setNavigating(false);finishNavigationSnapshot()}},Math.max(0,300-(Date.now()-entry.started)));
   },[pathname,navigating]);
   useEffect(()=>()=>{if(navRef.current)window.clearTimeout(navRef.current.timer)},[]);
   const router=useRouter();
@@ -52,7 +53,7 @@ export function AppNavigation({ children }: { children: ReactNode }) {
   const [lost,setLost]=useState(false);
   const [sessionError,setSessionError]=useState(false);
   const idRef=useRef<string|null>(null), lostRef=useRef(false);
-  const sessionLost=useCallback(()=>{if(lostRef.current)return;lostRef.current=true;if(idRef.current)clearAccountSessionData(idRef.current);idRef.current=null;setAuthenticatedId(null);setSessionError(false);setLost(true);router.replace('/');},[router]);
+  const sessionLost=useCallback(()=>{if(lostRef.current)return;clearNavigationSnapshot();lostRef.current=true;if(idRef.current)clearAccountSessionData(idRef.current);idRef.current=null;setAuthenticatedId(null);setSessionError(false);setLost(true);router.replace('/');},[router]);
   const markAuthenticated=useCallback((id:string)=>{if(!/^[a-f0-9]{24}$/i.test(id)||lostRef.current)return;if(idRef.current&&idRef.current!==id){sessionLost();return}idRef.current=id;setAuthenticatedId(id)},[sessionLost]);
   useEffect(()=>{if(pathname==='/'&&lostRef.current){lostRef.current=false;queueMicrotask(()=>setLost(false))}},[pathname]);
   useEffect(()=>{
@@ -101,7 +102,7 @@ export function AppNavigation({ children }: { children: ReactNode }) {
   // segment. The splash blocks visibility and interaction until startup ends;
   // customer data still comes exclusively from authenticated server APIs.
   return <NavigationContext.Provider value={{ hasVisitedAnotherScreen, forward,authenticatedId,markAuthenticated,sessionLost,beginNavigation }}><StartupVisibilityContext.Provider value={opening}>
-    <div hidden={opening} inert={opening} style={opening?undefined:{display:'contents'}}>{lost ? <LoadingOverlay/> : sessionError&&authenticatedId&&(pathname==='/account'||pathname==='/quote') ? <main className="startup-error"><p role="alert">Unable to verify your session. Please check your connection and try again.</p><button onClick={()=>window.dispatchEvent(new Event('goshorty-session-recheck'))}>Try again</button></main> : children}{navigating&&!lost&&<LoadingOverlay/>}</div>
+    <div data-app-screen hidden={opening} inert={opening} style={opening?undefined:{display:'contents'}}>{lost ? <LoadingOverlay/> : sessionError&&authenticatedId&&(pathname==='/account'||pathname==='/quote') ? <main className="startup-error"><p role="alert">Unable to verify your session. Please check your connection and try again.</p><button onClick={()=>window.dispatchEvent(new Event('goshorty-session-recheck'))}>Try again</button></main> : children}{navigating&&!lost&&<LoadingOverlay/>}</div>
     {opening&&<StartupGate/>}
   </StartupVisibilityContext.Provider></NavigationContext.Provider>;
 }
