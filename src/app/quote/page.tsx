@@ -2,6 +2,8 @@ import type { Viewport } from 'next';
 import QuoteFlow from '@/components/quote/QuoteFlow';
 import './quote.css';
 
+export const instant = false;
+
 // This quote screen is intentionally kept at app scale, at the user's request.
 // Some browsers/accessibility settings may override viewport scaling restrictions.
 export const viewport: Viewport = {

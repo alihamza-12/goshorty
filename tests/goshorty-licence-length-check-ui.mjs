@@ -20,7 +20,11 @@ try{
   if(signed){await page.getByRole('button',{name:'Mr',exact:true}).click();const field=page.locator('.q-field').filter({hasText:'Occupation'}).first();await field.locator('.q-select').click();await field.getByRole('button',{name:'Not employed',exact:true}).click()}
   const button=page.locator('.q-bottom button'),a=page.getByLabel('Licence number part 1'),b=page.getByLabel('Licence number part 2'),c=page.getByLabel('Licence number part 3');assert(await button.isDisabled());assert(await page.getByText(/licence number \(5, 6 and 5 characters\)/).isVisible());
   await a.fill('ABCD');await b.fill('737377');await c.fill('H4H5G');assert(await button.isDisabled());await a.fill('ABCDE');assert(await button.isEnabled());
-  for(const [field,tooLong,valid] of [[a,'ABCDEF','ABCDE'],[b,'7373777','737377'],[c,'H4H5GG','H4H5G']]){await field.fill(tooLong);assert.equal(await field.inputValue(),tooLong);assert(await button.isDisabled());await field.fill(valid);assert(await button.isEnabled())}
+  for(const [field,tooLong,valid] of [[a,'abcdef','ABCDE'],[b,'7373777','737377'],[c,'h4h5gg','H4H5G']]){
+   await field.fill('');await field.pressSequentially(tooLong);assert.equal(await field.inputValue(),valid,'typing must stop at the limit');assert(await button.isEnabled());
+   await field.fill('');await field.focus();await page.keyboard.insertText(tooLong);assert.equal(await field.inputValue(),valid,'pasted text must stop at the limit');
+   await field.press('Backspace');assert(await button.isDisabled());await field.fill(valid);assert(await button.isEnabled());
+  }
   await b.fill('000130');await c.fill('4MH9E');assert(await button.isEnabled(),'matching lengths must not be rejected by old date/initial rules');assert.equal(await page.getByText(/Check your licence number|valid licence number/).count(),0);
   await page.getByPlaceholder('DD/MM/YYYY').fill('');assert(await button.isDisabled());await page.getByPlaceholder('DD/MM/YYYY').fill('01011990');assert(await button.isEnabled());await button.click();await page.getByRole('heading',{name:'Cover details'}).waitFor();await page.getByRole('button',{name:'Get Quotes'}).click();
   await page.getByRole('heading',{name:'Checking Vehicle Information'}).waitFor();assert.equal(await page.locator('.loading-overlay').count(),0);assert.equal(await page.locator('.q-vehicle-art').count(),1);assert.equal(await page.locator('.q-scan-bar').count(),1);assert.match(await page.locator('.q-vehicle-art').evaluate(e=>getComputedStyle(e).backgroundImage),/quote-car\.png/);
