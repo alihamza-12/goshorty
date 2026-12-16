@@ -28,3 +28,6 @@
 .ah-recent-list{display:flex;gap:8px;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:none}.ah-recent-list::-webkit-scrollbar{display:none}.ah-recent-list .ah-recent-car{flex:0 0 185px;min-width:0}.ah-recent-warning{color:#ffd994;font-size:11px;margin:8px 0 0}
 
 .ah-loading-content,.ah-loading-art{opacity:.5}
+
+.ah-points-button{width:100%;padding:0;border:0;color:white;text-align:left;cursor:pointer;font:inherit}.ah-points-button:focus-visible{outline:3px solid #69eaa0;outline-offset:3px}.ah-points-button>div{flex:1}.ah-points-button>span{background:#3b3e60}
+.ah-group-banner{display:flex;min-height:126px;background:#171925;border-radius:19px;overflow:hidden;margin:10px 0 18px;box-shadow:0 8px 18px #0003}.ah-group-banner img{width:35%;object-fit:cover}.ah-group-banner>div{display:flex;flex-direction:column;justify-content:center;gap:12px;flex:1;padding:14px 15px}.ah-group-banner h2{margin:0;font:700 18px Georgia,serif}.ah-group-banner p{margin:0;font-size:13px;line-height:1.35}.ah-group-banner span{color:#70e9a0;font:700 13px Georgia,serif}.ah-group-banner span b{font:22px Arial;margin-left:10px;vertical-align:-2px}

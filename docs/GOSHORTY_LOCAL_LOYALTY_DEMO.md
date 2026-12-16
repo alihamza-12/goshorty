@@ -1,0 +1,11 @@
+# Local loyalty UI demo
+
+Apply these replacement files over the current GoShorty project (including the visible/dimmed account loading updates), preserving paths. Rebuild and restart the Next.js app. No Cuvva backend changes or new environment variables are needed.
+
+The old Complete Account banner is replaced by the static Share with a group banner. Like the old banner, it is shown in the no-active/no-upcoming-policy home layout. The account loading preview reflects the new banner and includes a blank points placeholder.
+
+A signed-in account now gets a clickable loyalty card even without an active policy, matching the supplied home screenshot. It displays a local demo balance, not the existing `goshorty_loyalty` database balance. The real database/API is not changed. Each account ID has a separate localStorage record on that browser/device. With no record, the demo starts at 200 points. The rewards screen offers £1–£5 examples at 100 points per pound, one redemption per reward. After confirmation, a three-second simulated loading state matches the recording; successful local save updates the rewards screen and home card. A failed storage write reports an error instead of showing a successful redemption. The state survives reload and logout for the same account on that device; clearing browser storage loses it. It does not sync across devices and is not secure or authoritative.
+
+This is a UI demo only: it cannot apply a real discount, issue a real reward, earn points automatically or expire points. The three top navigation options are placeholders pending the user's future page designs. The UI labels these limitations to avoid representing the demo as a real financial benefit. Data-dependent policy ordering, authenticated APIs, policy visibility, startup, quote checking and licence limits remain unchanged. The loading preview is non-interactive and contains no private account data.
+
+Verified by production build, TypeScript, focused ESLint and browser tests with synthetic accounts and slow API mocks, including the 200-to-100 example, confirmation/cancel, disabled rewards, reload, separate accounts, blocked storage, mobile widths, session expiry and policy ordering. Tests do not call live vehicle or insurance providers.
