@@ -1,3 +1,4 @@
+import { getCustomerSession,validToken } from "@/lib/auth/customer-auth";
 import { connectDatabase } from "@/lib/vehicle-lookup/database";
 import { classifyDatabaseFailure } from "@/lib/vehicle-lookup/diagnostics";
 import { fetchRegCheck } from "@/lib/vehicle-lookup/regcheck";
@@ -27,8 +28,12 @@ export async function POST(request: Request) {
     try { body = JSON.parse(bodyText); } catch { throw new LookupError("Send a valid lookup request.", 400, "INVALID_REQUEST"); }
     const input = body && typeof body === "object" && "registration" in body ? (body as { registration: unknown }).registration : undefined;
     const registration = normalizeRegistration(input);
+    const requireAccount=request.headers.get('x-goshorty-account-request')==='1';
+    const token=(request.headers.get('cookie')||'').split(';').map(x=>x.trim()).find(x=>x.startsWith('goshorty_session='))?.slice('goshorty_session='.length);
+    if(requireAccount&&!validToken(token))return Response.json({success:false,message:'Session expired.'},{status:401,headers});
     stage = "database-connect";
     const db = await connectDatabase();
+    if(requireAccount&&(!token||!await getCustomerSession(db,token)))return Response.json({success:false,message:'Session expired.'},{status:401,headers});
     stage = "vehicle-lookup";
     const result = await lookupVehicle(db, registration, fetchRegCheck, process.env.VEHICLE_REGISTRY_OWNER_ID);
     console.info(`[vehicle-lookup] source=${result.source}`);

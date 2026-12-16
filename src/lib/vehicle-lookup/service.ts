@@ -58,6 +58,11 @@ function verifiedVehicle(doc: VehicleDoc | null, registration: string): VehicleD
   const vehicle = { ...doc, registration };
   return isVehicleDetails(vehicle, registration) ? toPublicVehicle(vehicle) : null;
 }
+/** Read an already-verified vehicle for logo lookup; never call RegCheck or write records here. */
+export async function getVerifiedCachedVehicle(db: Db, input: unknown): Promise<VehicleDetails | null> {
+  const registration = normalizeRegistration(input);
+  return verifiedVehicle(await findVehicle(db, registration), registration);
+}
 async function getOwner(db: Db, ownerId: string | undefined): Promise<ObjectId> {
   if (!ownerId || !ObjectId.isValid(ownerId) || ownerId.length !== 24) {
     throw new LookupError("Vehicle lookup is not configured. Please contact support.", 503, "REGISTRY_OWNER_NOT_CONFIGURED");

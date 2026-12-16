@@ -2,11 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useNavigationRouter } from "@/components/AppNavigation";
 import { Recent } from "@/components/quote/VehicleBits";
 import { getHistory, lookup, saveDraft, storeVehicle, type Vehicle } from "@/components/quote/storage";
 import "@/app/quote/quote.css";
 import BackgroundArtwork from "@/components/BackgroundArtwork";
+import LoadingOverlay from "@/components/LoadingOverlay";
 
 function UkFlag() {
   return <svg viewBox="0 0 60 40" aria-hidden="true" className="uk-flag"><rect width="60" height="40" fill="#012169"/><path d="M0 0 L60 40 M60 0 L0 40" stroke="white" strokeWidth="8"/><path d="M0 0 L60 40 M60 0 L0 40" stroke="#c8102e" strokeWidth="3"/><path d="M30 0 V40 M0 20 H60" stroke="white" strokeWidth="13"/><path d="M30 0 V40 M0 20 H60" stroke="#c8102e" strokeWidth="7"/></svg>;
@@ -21,7 +22,7 @@ function ContinueIcon() {
 }
 
 export default function HomeScreen({ skipStartup = false }: { skipStartup?: boolean }) {
-  const router = useRouter();
+  const router = useNavigationRouter();
   const [recent, setRecent] = useState<Vehicle[]>([]);
   useEffect(() => { queueMicrotask(() => setRecent(getHistory())); }, []);
   const [reg, setReg] = useState("");
@@ -92,6 +93,7 @@ export default function HomeScreen({ skipStartup = false }: { skipStartup?: bool
 
   return (
     <main ref={homeRef} className={`home-screen${recent.length ? " home-has-history" : ""}${skipStartup ? " home-no-startup" : ""}${keyboardOpen ? " home-typing" : ""}`}>
+      {lookingUp && <LoadingOverlay/>}
       <BackgroundArtwork className="home-art" />
       <header className="home-brand"><h1>GoShorty</h1><div className="brand-dashes" aria-hidden="true"><i/><i/><i/><i/><i/><i/><i/></div></header>
       <section ref={cardRef} className="quote-card" aria-label="Start a new quote">
@@ -102,7 +104,7 @@ export default function HomeScreen({ skipStartup = false }: { skipStartup?: bool
         </form>
         <Recent vehicles={recent} onPick={(v) => { void findVehicle(v.registration); }} />
       </section>
-      {hasRegistration ? <button className="home-button scan-button reg-continue" type="submit" disabled={lookingUp} form="registration-form" onPointerDown={(e) => e.preventDefault()}>{lookingUp ? "Checking..." : "Continue"} <ContinueIcon/></button> : <Link className="home-button scan-button" href="/scan">Scan your Plate <CameraIcon/></Link>}
+      {hasRegistration ? <button className="home-button scan-button reg-continue" type="submit" disabled={lookingUp} form="registration-form" onPointerDown={(e) => e.preventDefault()}>Continue <ContinueIcon/></button> : <Link className="home-button scan-button" href="/scan">Scan your Plate <CameraIcon/></Link>}
       <div className="or-divider" aria-hidden="true"><span/>OR<span/></div>
       <Link className="home-button quote-button" href="/retrieve">Have an existing Quote or Policy?</Link>
       <Link className="home-button sign-in-button" href="/sign-in">Already have an account? Sign in</Link>

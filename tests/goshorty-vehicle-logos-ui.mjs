@@ -9,7 +9,7 @@ try{
   const policies=[{...base,id:'one',vehicle:{registration:'TEST001',make:'BMW',model:'Example',variant:''}},{...base,id:'two',vehicle:{registration:'TEST002',make:'Vauxhall',model:'Example',variant:''}},{...base,id:'three',vehicle:{registration:'TEST003',make:'UNKNOWN MAKE',model:'Example',variant:''}}];
   await page.clock.install({time:new Date('2030-01-01T12:00:00Z')});
   await page.route('**/api/customer/policies',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({success:true,policies})}));
-  await page.route('**/api/customer/home',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({success:true,user:{fullName:'Alex Example'},points:123,policies})}));
+  await page.route('**/api/customer/home',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({success:true,user:{id:'111111111111111111111111',fullName:'Alex Example'},points:123,policies})}));
   await page.route('**/api/customer/logos',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({success:true,logos:{one:'https://cdn.goshorty.co.uk/Strata/Manufacturer_logos/bmw.png',two:'https://cdn.goshorty.co.uk/Strata/Manufacturer_logos/vauxhall.png'}})}));
   await page.route('https://cdn.goshorty.co.uk/**',r=>r.request().url().includes('/bmw.png')?r.fulfill({status:200,contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=','base64')}):r.abort());
   await page.goto(`http://127.0.0.1:${port}/account`);await page.getByText('Hello Alex!').waitFor();

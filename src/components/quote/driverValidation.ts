@@ -19,3 +19,9 @@ export function validGbLicence(parts: string[]): boolean {
   return realMonth >= 1 && realMonth <= 12 && day >= 1 && day <= new Date(2000, realMonth, 0).getDate();
 }
 export function validNiLicence(value: string): boolean { return /^\d{8}$/.test(value); }
+
+/** The quote form checks only the displayed 5 / 6 / 5 lengths, not authenticity or character patterns. */
+export function validUkLicenceLength(parts:string[]):boolean {
+  const lengths=[5,6,5];
+  return Array.isArray(parts) && parts.length===3 && parts.every((part,i)=>typeof part==='string' && part.length===lengths[i]);
+}

@@ -1,5 +1,7 @@
 # 🚀 GoShorty
 
+> **Start with [START-HERE.md](START-HERE.md)** for the current complete-project setup, latest behaviour, and security notes. Some descriptions below are historical.
+
 **GoShorty** — a responsive, installable **Progressive Web App (PWA)** built with **Next.js 16** (App Router), **React 19**, and **Tailwind CSS 4**.
 
 > The home screen follows the supplied reference. Button destinations and plate scanning are placeholders until their flows are specified. The startup animation follows the supplied reference video.

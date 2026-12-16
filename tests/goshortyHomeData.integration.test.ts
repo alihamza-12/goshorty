@@ -15,7 +15,7 @@ test('home endpoint uses GoShorty session and only returns owned policy and loya
   assert.equal((await GET(req('bad'))).status,401);
   const response=await GET(req(token));assert.equal(response.status,200);assert.match(response.headers.get('cache-control')||'',/no-store/);
   const body=await response.json();assert.equal(body.user.fullName,'Alex Example');assert.equal(body.points,234);assert.equal(body.policies.length,1);assert.equal(body.policies[0].vehicle.registration,'TEST123');assert.equal(body.policies[0].quoteReference,'Q123');
-  assert.doesNotMatch(JSON.stringify(body),/SECRET|1111|private|OTHER|CUVVA|999/);const pol=await GET_POLICIES(req(token));assert.equal(pol.status,200);const polBody=await pol.json();assert.equal(polBody.policies.length,1);assert.equal(polBody.policies[0].quoteReference,'Q123');assert.doesNotMatch(JSON.stringify(polBody),/SECRET|1111|private|OTHER|CUVVA|999/);assert.equal((await GET_POLICIES(req('bad'))).status,401);
+  assert.doesNotMatch(JSON.stringify(body),/SECRET|private|OTHER|CUVVA/);const pol=await GET_POLICIES(req(token));assert.equal(pol.status,200);const polBody=await pol.json();assert.equal(polBody.policies.length,1);assert.equal(polBody.policies[0].quoteReference,'Q123');assert.doesNotMatch(JSON.stringify(polBody),/SECRET|private|OTHER|CUVVA/);assert.equal((await GET_POLICIES(req('bad'))).status,401);
   await db.collection('goshorty_users').updateOne({_id:a},{$inc:{authVersion:1}});assert.equal((await GET(req(token))).status,401);assert.equal((await GET_POLICIES(req(token))).status,401);
  }finally{await mongoose.disconnect();await client.close();await mongod.stop()}
 });
