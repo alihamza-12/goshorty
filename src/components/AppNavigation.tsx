@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import HomeScreen from "@/components/HomeScreen";
 import StartupGate from "@/components/StartupGate";
 import LoadingOverlay from "@/components/LoadingOverlay";
+import {StartupVisibilityContext} from "@/components/StartupVisibilityContext";
 import {clearAccountSessionData} from "@/components/quote/storage";
 
 type NavigationState = { hasVisitedAnotherScreen: boolean; forward: boolean; authenticatedId: string | null; markAuthenticated: (id:string)=>void; sessionLost: ()=>void; beginNavigation:(href:string,fromPath?:string)=>void };
@@ -18,7 +19,16 @@ export function AppNavigation({ children }: { children: ReactNode }) {
   const [opening,setOpening]=useState(true);
   const [navigating,setNavigating]=useState(false);
   const navRef=useRef<{from:string;to:string;started:number;timer:number}|null>(null);
-  useEffect(()=>{const timer=window.setTimeout(()=>setOpening(false),2100);return()=>window.clearTimeout(timer)},[]);
+  useEffect(()=>{
+    let cancelled=false;
+    const finish=()=>{if(!cancelled)setOpening(false)};
+    const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const wordmark=document.querySelector<HTMLElement>('.startup-gate .splash-wordmark');
+    const animation=wordmark?.getAnimations().find(item=>(item as CSSAnimation).animationName==='wordmark-out');
+    const timer=window.setTimeout(finish,reduced?350:1200);
+    if(!reduced&&animation)void animation.finished.then(finish,()=>{});
+    return()=>{cancelled=true;window.clearTimeout(timer)};
+  },[]);
   const beginNavigation=useCallback((href:string,fromPath?:string)=>{
     try{
       const url=new URL(href,window.location.href);if(url.origin!==window.location.origin)return;
@@ -87,7 +97,13 @@ export function AppNavigation({ children }: { children: ReactNode }) {
     };
   }, [beginNavigation,pathname]);
 
-  return <NavigationContext.Provider value={{ hasVisitedAnotherScreen, forward,authenticatedId,markAuthenticated,sessionLost,beginNavigation }}>{opening?<StartupGate/>:<>{lost ? <LoadingOverlay/> : sessionError&&authenticatedId&&(pathname==='/account'||pathname==='/quote') ? <main className="startup-error"><p role="alert">Unable to verify your session. Please check your connection and try again.</p><button onClick={()=>window.dispatchEvent(new Event('goshorty-session-recheck'))}>Try again</button></main> : children}{navigating&&!lost&&<LoadingOverlay/>}</>}</NavigationContext.Provider>;
+  // Always render the route on the initial render so Next.js can validate its
+  // segment. The splash blocks visibility and interaction until startup ends;
+  // customer data still comes exclusively from authenticated server APIs.
+  return <NavigationContext.Provider value={{ hasVisitedAnotherScreen, forward,authenticatedId,markAuthenticated,sessionLost,beginNavigation }}><StartupVisibilityContext.Provider value={opening}>
+    <div hidden={opening} inert={opening} style={opening?undefined:{display:'contents'}}>{lost ? <LoadingOverlay/> : sessionError&&authenticatedId&&(pathname==='/account'||pathname==='/quote') ? <main className="startup-error"><p role="alert">Unable to verify your session. Please check your connection and try again.</p><button onClick={()=>window.dispatchEvent(new Event('goshorty-session-recheck'))}>Try again</button></main> : children}{navigating&&!lost&&<LoadingOverlay/>}</div>
+    {opening&&<StartupGate/>}
+  </StartupVisibilityContext.Provider></NavigationContext.Provider>;
 }
 
 export function useForwardNavigation() { return useContext(NavigationContext).forward; }

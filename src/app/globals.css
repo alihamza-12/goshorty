@@ -168,17 +168,33 @@ body { background: #1c1e2b; color: #fff; font-family: Arial, Helvetica, sans-ser
 .home-typing .quote-button { top:51.6%; }
 .home-typing .sign-in-button { top:58.6%; }
 
-/* Show the original startup animation on a full page load. */
+/* A continuous startup animation on full page loads. */
 .startup-gate .splash{position:fixed;inset:0;z-index:100;background:#1c1e2b;animation:none;visibility:visible;pointer-events:auto}
+.startup-gate .splash-wordmark{animation:wordmark-out .3s ease-in .75s both}
+.startup-gate .splash-underline{animation-duration:.75s}
+.startup-fallback{position:fixed;inset:0;z-index:101;display:flex;align-items:center;justify-content:center;visibility:hidden;animation:startup-fallback-show 0s linear 1.05s forwards}
+@keyframes startup-fallback-show{to{visibility:visible}}
 .startup-error{min-height:100dvh;max-width:430px;margin:auto;padding:40px 24px;background:#1c1e2b;color:white;display:grid;place-content:center;gap:18px;text-align:center}
 .startup-error button{border:1px solid #baf4cb;border-radius:30px;background:#69e99b;color:#18201c;padding:12px 28px}
-@media(prefers-reduced-motion:reduce){.startup-gate .splash{display:block}.startup-gate .splash-lines{display:none}.startup-gate .splash-wordmark{animation:none}.startup-gate .splash-name b{animation:none;opacity:1}.startup-gate .splash-underline{animation:none}}
+@media(prefers-reduced-motion:reduce){.startup-fallback{animation:none;visibility:visible}.startup-gate .splash{display:block}.startup-gate .splash-lines{display:none}.startup-gate .splash-wordmark{animation:none}.startup-gate .splash-name b{animation:none;opacity:1}.startup-gate .splash-underline{animation:none}}
 
-/* In-app loading: green arc over the current darkened screen, separate from startup. */
-.loading-overlay{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(20,21,31,.90);outline:0;pointer-events:auto}
-.loading-overlay-spinner{box-sizing:border-box;width:37px;height:37px;border:3px solid #4abb68;border-right-color:transparent;border-radius:50%;animation:loading-overlay-spin .85s linear infinite}
+/* A transparent spinner layer over a neutral shimmer placeholder, never the S artwork. */
+.loading-overlay{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:transparent;outline:0;pointer-events:auto}
+.loading-shimmer{position:absolute;inset:0;overflow:hidden;background:#171924;pointer-events:none}
+.loading-shimmer-layout{position:relative;width:min(100%,430px);height:100%;margin:0 auto;padding:clamp(28px,8vh,72px) 22px 30px;display:flex;flex-direction:column;gap:12px;opacity:.72}
+.loading-shimmer-bar{flex:none;border-radius:7px;background:linear-gradient(100deg,#292c39 15%,#3a3e4c 45%,#292c39 75%);background-size:220% 100%;animation:loading-shimmer-wave 1.5s ease-in-out infinite}
+.loading-shimmer-title{width:48%;height:27px}
+.loading-shimmer-subtitle{width:30%;height:9px;margin-top:0}
+.loading-shimmer-card{margin-top:clamp(30px,7vh,58px);padding:22px 18px;border-radius:16px;background:#222531;display:flex;flex-direction:column;gap:14px}
+.loading-shimmer-short{width:45%;height:12px}
+.loading-shimmer-wide{width:76%;height:10px}
+.loading-shimmer-field{width:100%;height:43px;margin-top:5px;border-radius:11px}
+.loading-shimmer-secondary{margin-top:10px;gap:13px}
+.loading-shimmer-button{width:100%;height:42px;margin-top:auto;border-radius:999px}
+.loading-overlay-spinner{position:relative;z-index:1;box-sizing:border-box;width:37px;height:37px;border:3px solid #4abb68;border-right-color:transparent;border-radius:50%;animation:loading-overlay-spin .85s linear infinite}
 @keyframes loading-overlay-spin{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){.loading-overlay-spinner{animation:none}}
+@keyframes loading-shimmer-wave{0%{background-position:100% 0}100%{background-position:-100% 0}}
+@media(prefers-reduced-motion:reduce){.loading-overlay-spinner,.loading-shimmer-bar{animation:none}}
 
 /* Concurrent navigation and request loaders share one visible overlay. */
 .loading-overlay:not([style*="display: none"]) ~ .loading-overlay:not([style*="display: none"]){visibility:hidden;pointer-events:none}
