@@ -41,3 +41,5 @@
 
 .ac-page .ah-dashes{background:linear-gradient(90deg,#62e6ad,#428cf1 55%,#ce46f5);-webkit-mask-image:repeating-linear-gradient(90deg,#000 0 22px,transparent 22px 31px);mask-image:repeating-linear-gradient(90deg,#000 0 22px,transparent 22px 31px);transform:skewX(-30deg);transform-origin:left}
 .ac-carousel-item .ah-car>b{font-size:clamp(13px,4.2vw,18px)}
+
+.ac-refresh-warning{margin:14px 0;padding:10px 12px;border-radius:8px;background:#fff2d6;color:#4c2e00;font-size:12px;line-height:1.5}.ac-refresh-warning button{border:0;background:transparent;color:#4c2e00;text-decoration:underline;font:inherit;padding:0 4px;cursor:pointer}
