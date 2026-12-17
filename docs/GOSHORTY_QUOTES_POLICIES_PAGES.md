@@ -1,0 +1,11 @@
+# Signed-in Quotes and Policies pages
+
+Apply these project-relative replacement files over the current GoShorty project, including the previous account, loyalty and loader updates. Rebuild and restart the Next.js app. No separate Cuvva backend changes or new environment settings are needed.
+
+The Quotes and Policies footer buttons now open in-account views. Each entry fetches `/api/customer/policies` for the authenticated customer, with a dimmed page shell and green spinner while that request is pending. The request has a timeout, is aborted when leaving the view, and distinguishes empty results from an error with a retry option. A 401 returns the user to public home. Manufacturer logos refresh separately without blocking the page.
+
+Quotes shows the existing search and account-scoped recent vehicles, and renders the customer's policy records as horizontally swipeable quote-style cards. There is no separate quotes-list API in the project: the cards are backed by policies, not independently retrieved quote records. Policies shows a vertical list with All, Active, Upcoming and Expired filters. Both views order active policies by soonest expiry, upcoming by nearest start and expired by latest expiry; cancelled or unclassifiable records appear after those groups in All. Policy state and countdowns use the existing London-time calculation. Filter changes use the already fetched data and do not add artificial loading delays.
+
+Existing Share, Documents, Buy/Buy Again and View Policy Information actions remain placeholders; this update does not connect insurance purchasing or documents. GoShare and Menu behavior remains as before. The quote search and recent vehicle selection use the existing authenticated lookup flow. The earlier local loyalty demo and other account behavior are unchanged.
+
+Verified with a production build, TypeScript, focused ESLint and browser tests for delayed success, actual touch swipe, sorting, filtering, empty/error/retry states, 401, interrupted requests, 320/425/desktop widths, recent-vehicle lookup, and existing loyalty, startup, licence and session flows. An isolated temporary database test verified the lists contain only the signed-in customer's policies; no live customer or insurer service was used.
