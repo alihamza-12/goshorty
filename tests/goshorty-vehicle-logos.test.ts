@@ -56,7 +56,7 @@ test('cache, concurrency, fallback, auth and owner isolation (disposable DB, moc
   await db.collection('vehicles').insertMany([{_id:va,registration:'TEST123',make:'BMW',model:'Example'},{_id:vb,registration:'TEST999',make:'TOYOTA',model:'Example'}]);
   const policy={project:'goshorty',startDate:new Date(),endDate:new Date(),startTime:'10:00',endTime:'11:00',status:'Upcoming'};
   await db.collection('goshorty_policies').insertMany([{...policy,_id:pa,customerId:a,vehicleId:va},{...policy,_id:pb,customerId:other,vehicleId:vb}]);
-  let sent:string[]=[];globalThis.fetch=fakeFetch(async(_url,init)=>{sent.push(JSON.parse(String(init?.body)).registration_number);return ok('BMW')});
+  const sent:string[]=[];globalThis.fetch=fakeFetch(async(_url,init)=>{sent.push(JSON.parse(String(init?.body)).registration_number);return ok('BMW')});
   const req=(cookie:string,header=true)=>new NextRequest('http://localhost/api/customer/logos',{method:'POST',headers:{cookie:`goshorty_session=${cookie}`,...(header?{'x-goshorty-logo-request':'1'}:{})}});
   assert.equal((await POST(req(token,false))).status,403);assert.equal((await POST(req('bad'))).status,401);
   const response=await POST(req(token));assert.equal(response.status,200);const json=await response.json();assert.deepEqual(json.logos,{[pa.toString()]:bmwUrl});assert.deepEqual(sent,['TEST123']);assert.doesNotMatch(JSON.stringify(json),/TEST123|TEST999/);
