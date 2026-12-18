@@ -43,3 +43,5 @@
 .ac-carousel-item .ah-car>b{font-size:clamp(13px,4.2vw,18px)}
 
 .ac-refresh-warning{margin:14px 0;padding:10px 12px;border-radius:8px;background:#fff2d6;color:#4c2e00;font-size:12px;line-height:1.5}.ac-refresh-warning button{border:0;background:transparent;color:#4c2e00;text-decoration:underline;font:inherit;padding:0 4px;cursor:pointer}
+
+.ah-help{padding-top:max(52px,calc(env(safe-area-inset-top) + 20px))}
