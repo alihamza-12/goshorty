@@ -1,4 +1,4 @@
-export type CustomerQuoteProfile={id:string;fullName:string;firstName:string;lastName:string;dateOfBirth:string;email:string;phone:string;drivingLicenceNumber:string;address:{line1:string;line2:string;city:string;postcode:string}};
+export type CustomerQuoteProfile={id:string;fullName:string;firstName:string;lastName:string;title?:string;occupation?:string;dateOfBirth:string;email:string;phone:string;drivingLicenceNumber:string;address:{line1:string;line2:string;city:string;postcode:string}};
 export function customerPrefill(p:CustomerQuoteProfile){
  const names=p.fullName.trim().split(/\s+/).filter(Boolean);
  const first=p.firstName||names[0]||'',last=p.lastName||names.slice(1).join(' ');
@@ -8,5 +8,5 @@ export function customerPrefill(p:CustomerQuoteProfile){
  // NI's eight numeric characters are used only to select the existing field layout.
  // The stored licence is never accepted/rejected as valid by this mapping.
  const ni=/^\d{8}$/.test(licence);
- return {driver:{first,last,dob,address1,town,postcode,addressConfirmed:!!(address1&&town&&postcode),...(licence?(ni?{country:'NI',ukParts:['','',''],licence}:{country:'UK',ukParts:parts,licence}):{})},cover:{email:p.email,confirmEmail:p.email,mobile:p.phone}};
+ return {driver:{...(['Mr','Mrs','Miss','Ms'].includes(p.title||'')?{title:p.title}:{}),...(p.occupation?{occupation:p.occupation}:{}),first,last,dob,address1,town,postcode,addressConfirmed:!!(address1&&town&&postcode),...(licence?(ni?{country:'NI',ukParts:['','',''],licence}:{country:'UK',ukParts:parts,licence}):{})},cover:{email:p.email,confirmEmail:p.email,mobile:p.phone}};
 }

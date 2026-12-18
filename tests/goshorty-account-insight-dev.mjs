@@ -14,7 +14,7 @@ try{
  assert.equal(await image.getAttribute('loading'),'eager');assert.deepEqual(issues,[])
  await page.reload();await page.locator('.startup-gate .splash').waitFor();await page.getByText('Hello Casey!').waitFor();assert(await image.isVisible());await page.waitForTimeout(1200);
  assert.deepEqual(issues,[]);
- await page.getByRole('button',{name:'Menu',exact:true}).click();await page.getByRole('dialog',{name:'Menu'}).getByRole('button',{name:'Sign out'}).click();await page.waitForURL(base+'/');await page.getByRole('link',{name:'Already have an account? Sign in'}).waitFor();
+ await page.getByRole('button',{name:'Menu',exact:true}).click();await page.getByRole('button',{name:'Logout',exact:true}).click();await page.waitForURL(base+'/');await page.getByRole('link',{name:'Already have an account? Sign in'}).waitFor();
  assert.deepEqual(issues,[]);
  console.log('PASS synthetic account login, reload, image and sign-out');
 }finally{if(browser)await browser.close();if(server)server.kill('SIGTERM');await client.close();await mongo.stop()}
