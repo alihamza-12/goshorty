@@ -25,7 +25,7 @@ export default function SelectQuote({policy,onMessage}:{policy?:Policy;onMessage
  const base=typeof policy?.premiumAmount==='number'&&Number.isFinite(policy.premiumAmount)?policy.premiumAmount:19.51;
  const lock=useRef(0),touchY=useRef<number|null>(null);
  function step(direction:1|-1){const now=Date.now();if(now<lock.current)return;lock.current=now+STEP_MS*.75;setPos({a:(active+direction+count)%count,p:active})}
- const deck=useRef<HTMLDivElement>(null),stepRef=useRef(step);stepRef.current=step;
+ const deck=useRef<HTMLDivElement>(null),stepRef=useRef(step);useEffect(()=>{stepRef.current=step});
  useEffect(()=>{const el=deck.current;if(!el)return;function wheel(e:WheelEvent){if(Math.abs(e.deltaY)<4||Math.abs(e.deltaY)<Math.abs(e.deltaX))return;e.preventDefault();stepRef.current(e.deltaY>0?1:-1)}el.addEventListener('wheel',wheel,{passive:false});return()=>el.removeEventListener('wheel',wheel)},[]);
  function touchStart(e:React.TouchEvent<HTMLDivElement>){touchY.current=e.touches[0].clientY}
  function touchMove(e:React.TouchEvent<HTMLDivElement>){if(touchY.current===null)return;const dy=touchY.current-e.touches[0].clientY;if(Math.abs(dy)>28){touchY.current=null;step(dy>0?1:-1)}}
