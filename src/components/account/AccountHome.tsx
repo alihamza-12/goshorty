@@ -9,6 +9,7 @@ import LoyaltyRewards from './LoyaltyRewards';
 import GoShare from './goshare/GoShare';
 import AccountMenu from './menu/AccountMenu';
 import SelectQuote from './SelectQuote';
+import SupportingDocument from './SupportingDocument';
 import {useLocalLoyalty} from './loyalty-storage';
 import {useAccountSession,useNavigationRouter} from '@/components/AppNavigation';
 import {customerFetch,notifySessionLost} from '@/lib/auth/customer-client';
@@ -66,6 +67,7 @@ function PolicyCard({policy,now,logo,style='active',onSelect,onAction,onShare,on
 }
 const PD_INSURERS:Record<string,{src:string;w:number;h:number}>={'kgm':{src:'/account/quote-kgm.png',w:235,h:91},'ageas':{src:'/account/quote-ageas.png',w:233,h:73},'somerset bridge':{src:'/account/quote-somerset.png',w:234,h:43}};
 function PolicyDetails({policy,initial,holder,logo,now,onBack,onLogIncident}:{policy:Policy;initial:'documents'|'info';holder:string;logo?:string;now:number;onBack:()=>void;onLogIncident:()=>void}){
+ const [supportingDocument,setSupportingDocument]=useState<'policy-wording'|'terms-of-business'|null>(null);
  const [front,setFront]=useState<'documents'|'info'>('documents'),[swapped,setSwapped]=useState(false),[tick,setTick]=useState(()=>new Date());
  const stack=useRef<HTMLDivElement>(null),swapLock=useRef(0);
  const viewedKey=`goshorty:viewed-documents:${policy.id}`,[viewed,setViewed]=useState<string[]>([]);
@@ -118,11 +120,12 @@ function PolicyDetails({policy,initial,holder,logo,now,onBack,onLogIncident}:{po
    </article>
    <article className={`pd-card pd-docs-card${front==='documents'?' is-front':' is-back'}${swapped?' pd-enter':''}`}>
     <h3>Documents</h3>
-    <div className="pd-pills"><button type="button">Policy Wording</button><button type="button">Terms of Business</button></div>
+    <div className="pd-pills"><button type="button" onClick={()=>setSupportingDocument('policy-wording')}>Policy Wording</button><button type="button" onClick={()=>setSupportingDocument('terms-of-business')}>Terms of Business</button></div>
     <ul className="pd-docs">{['Certificate of insurance','Policy schedule','Statement of fact'].map(name=>{const seen=viewed.includes(name);return <li key={name}><button type="button" className="pd-doc" onClick={()=>openDocument(name)}><span className="pd-dot" aria-hidden="true">i</span><span className="pd-doc-text"><b>{name}</b><small>{stamp}</small></span><em className={seen?'':'is-new'}>{seen?'Viewed':'New'}</em></button></li>})}</ul>
    </article>
   </div>
   <button type="button" className="pd-incident" onClick={onLogIncident}>Log Incident</button>
+  {supportingDocument&&<SupportingDocument kind={supportingDocument} onBack={()=>setSupportingDocument(null)}/>}
  </div>
 }
 function Calendar({value,onClose,onApply}:{value:string;onClose:()=>void;onApply:(value:string)=>void}){
