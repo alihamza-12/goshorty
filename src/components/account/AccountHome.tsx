@@ -66,11 +66,25 @@ function PolicyCard({policy,now,logo,style='active',onSelect,onAction,onShare,on
 }
 const PD_INSURERS:Record<string,{src:string;w:number;h:number}>={'kgm':{src:'/account/quote-kgm.png',w:235,h:91},'ageas':{src:'/account/quote-ageas.png',w:233,h:73},'somerset bridge':{src:'/account/quote-somerset.png',w:234,h:43}};
 function PolicyDetails({policy,initial,holder,logo,now,onBack,onLogIncident}:{policy:Policy;initial:'documents'|'info';holder:string;logo?:string;now:number;onBack:()=>void;onLogIncident:()=>void}){
- const [front,setFront]=useState<'documents'|'info'>('documents'),[tick,setTick]=useState(()=>new Date());
+ const [front,setFront]=useState<'documents'|'info'>('documents'),[swapped,setSwapped]=useState(false),[tick,setTick]=useState(()=>new Date());
+ const stack=useRef<HTMLDivElement>(null),swapLock=useRef(0);
+ const viewedKey=`goshorty:viewed-documents:${policy.id}`,[viewed,setViewed]=useState<string[]>([]);
+ useEffect(()=>{try{const raw=window.localStorage.getItem(viewedKey),list=raw?JSON.parse(raw):[];setViewed(Array.isArray(list)?list.filter((x:unknown)=>typeof x==='string'):[])}catch{setViewed([])}},[viewedKey]);
+ function openDocument(name:string){setViewed(current=>{if(current.includes(name))return current;const next=[...current,name];try{window.localStorage.setItem(viewedKey,JSON.stringify(next))}catch{}return next})}
  const supporting=useRef<HTMLHeadingElement>(null);
  useEffect(()=>{const id=window.setInterval(()=>setTick(new Date()),1000);return()=>window.clearInterval(id)},[]);
  useEffect(()=>{if(initial!=='info')return;const id=window.requestAnimationFrame(()=>{const el=supporting.current;if(el)window.scrollTo(0,Math.max(0,el.getBoundingClientRect().top+window.scrollY-345))});return()=>window.cancelAnimationFrame(id)},[initial]);
- const swap=()=>setFront(f=>f==='documents'?'info':'documents');
+ const swap=useCallback(()=>{const now=Date.now();if(now<swapLock.current)return;swapLock.current=now+480;setSwapped(true);setFront(f=>f==='documents'?'info':'documents')},[]);
+ useEffect(()=>{
+  const el=stack.current;if(!el)return;let startY:number|null=null,done=false;
+  const atBottom=()=>window.scrollY+window.innerHeight>=document.documentElement.scrollHeight-3;
+  function wheel(e:WheelEvent){if(Math.abs(e.deltaY)<4||Math.abs(e.deltaY)<Math.abs(e.deltaX)||!atBottom())return;e.preventDefault();swap()}
+  function start(e:TouchEvent){startY=e.touches[0].clientY;done=false}
+  function move(e:TouchEvent){if(startY===null||!atBottom())return;if(e.cancelable)e.preventDefault();if(!done&&Math.abs(startY-e.touches[0].clientY)>28){done=true;swap()}}
+  function end(){startY=null}
+  el.addEventListener('wheel',wheel,{passive:false});el.addEventListener('touchstart',start,{passive:true});el.addEventListener('touchmove',move,{passive:false});el.addEventListener('touchend',end);
+  return()=>{el.removeEventListener('wheel',wheel);el.removeEventListener('touchstart',start);el.removeEventListener('touchmove',move);el.removeEventListener('touchend',end)}
+ },[swap]);
  const insurerName=policy.insurer||'KGM',insurer=PD_INSURERS[insurerName.toLowerCase()]||null;
  const dayFmt=new Intl.DateTimeFormat('en-GB',{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'});
  const stamp=policy.startDate?`${dayFmt.format(new Date(policy.startDate))} ${clockLabel(policy.startTime).replace(/([0-9])(AM|PM)$/,'$1 $2')}`:'Unavailable';
@@ -91,8 +105,8 @@ function PolicyDetails({policy,initial,holder,logo,now,onBack,onLogIncident}:{po
    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" strokeWidth="1.7"><defs><linearGradient id="pd-grad" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#428cf1"/><stop offset="1" stopColor="#ce46f5"/></linearGradient></defs><g stroke="url(#pd-grad)"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></g></svg>
    Supporting Material
   </h2>
-  <div className={`pd-stack pd-front-${front}`} role="button" tabIndex={0} aria-label="Switch between the Documents and Policy Details cards" onClick={e=>{if((e.target as HTMLElement).closest('button'))return;swap()}} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();swap()}}}>
-   <article className={`pd-card pd-info-card${front==='info'?' is-front':' is-back'}`}>
+  <div ref={stack} className={`pd-stack pd-front-${front}`} role="group" tabIndex={0} aria-label="Scroll to switch between the Documents and Policy Details cards" onKeyDown={e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();swap()}}}>
+   <article className={`pd-card pd-info-card${front==='info'?' is-front':' is-back'}${swapped?' pd-enter':''}`}>
     <h3>Policy Details</h3>
     {insurer&&<Image className="pd-insurer" src={insurer.src} alt={insurerName} width={insurer.w} height={insurer.h} unoptimized/>}
     <dl className="pd-rows">
@@ -102,10 +116,10 @@ function PolicyDetails({policy,initial,holder,logo,now,onBack,onLogIncident}:{po
      <div><dt>Additional Driver</dt><dd>{policy.additionalDriver||'None'}</dd></div>
     </dl>
    </article>
-   <article className={`pd-card pd-docs-card${front==='documents'?' is-front':' is-back'}`}>
+   <article className={`pd-card pd-docs-card${front==='documents'?' is-front':' is-back'}${swapped?' pd-enter':''}`}>
     <h3>Documents</h3>
     <div className="pd-pills"><button type="button">Policy Wording</button><button type="button">Terms of Business</button></div>
-    <ul className="pd-docs">{['Certificate of insurance','Policy schedule','Statement of fact'].map(name=><li key={name}><span className="pd-dot" aria-hidden="true">i</span><span className="pd-doc-text"><b>{name}</b><small>{stamp}</small></span><em>Viewed</em></li>)}</ul>
+    <ul className="pd-docs">{['Certificate of insurance','Policy schedule','Statement of fact'].map(name=>{const seen=viewed.includes(name);return <li key={name}><button type="button" className="pd-doc" onClick={()=>openDocument(name)}><span className="pd-dot" aria-hidden="true">i</span><span className="pd-doc-text"><b>{name}</b><small>{stamp}</small></span><em className={seen?'':'is-new'}>{seen?'Viewed':'New'}</em></button></li>})}</ul>
    </article>
   </div>
   <button type="button" className="pd-incident" onClick={onLogIncident}>Log Incident</button>
