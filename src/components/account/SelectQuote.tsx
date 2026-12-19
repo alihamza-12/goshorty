@@ -1,44 +1,37 @@
 'use client';
-import {useRef,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import Image from 'next/image';
 import type {HomeData} from '@/lib/customer/home-data';
 import './select-quote.css';
 
 type Policy=HomeData['policies'][number];
 type QuoteOption={id:string;name:string;logo:string;price:number;w:number;h:number};
+const STEP_MS=620;
 const options:QuoteOption[]=[
  {id:'kgm',name:'KGM',logo:'/account/quote-kgm.png',price:19.51,w:235,h:91},
  {id:'ageas',name:'Ageas',logo:'/account/quote-ageas.png',price:20.39,w:233,h:73},
- {id:'somerset',name:'Somerset Bridge',logo:'/account/quote-somerset.png',price:20.35,w:234,h:43}
+ {id:'somerset',name:'Somerset Bridge',logo:'/account/quote-somerset.png',price:20.35,w:234,h:43},
+ {id:'allianz',name:'Allianz',logo:'/account/quote-allianz.png',price:19.53,w:235,h:60}
 ];
-function clockLabel(value:string|null){if(!value)return '—';const [h,m]=value.split(':').map(Number);if(!Number.isFinite(h)||!Number.isFinite(m))return '—';return `${h%12||12}:${String(m).padStart(2,'0')}${h>=12?'PM':'AM'}`}
-function dateShort(date:string|null){if(!date)return '—';const x=new Date(date);if(Number.isNaN(x.getTime()))return '—';return `${new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',weekday:'short'}).format(x).toUpperCase()} ${String(x.getUTCDate()).padStart(2,'0')}/${String(x.getUTCMonth()+1).padStart(2,'0')}`}
-function Flag(){return <svg viewBox="0 0 60 40" aria-hidden="true" className="ah-flag"><rect width="60" height="40" fill="#012169"/><path d="M0 0 60 40M60 0 0 40" stroke="white" strokeWidth="8"/><path d="M0 0 60 40M60 0 0 40" stroke="#c8102e" strokeWidth="3"/><path d="M30 0v40M0 20h60" stroke="white" strokeWidth="13"/><path d="M30 0v40M0 20h60" stroke="#c8102e" strokeWidth="7"/></svg>}
-function Plate({registration}:{registration:string}){return <div className="ah-plate"><span><Flag/><small>UK</small></span><b>{registration||'—'}</b></div>}
-
-export default function SelectQuote({policy,onMessage}:{policy:Policy;onMessage:(message:string)=>void}){
- const [claimed,setClaimed]=useState(false),[duration,setDuration]=useState('1 hour'),[expanded,setExpanded]=useState(false);
- const carousel=useRef<HTMLDivElement>(null);
- const vehicle=policy.vehicle;
- function wheel(e:React.WheelEvent<HTMLDivElement>){const el=carousel.current;if(!el)return;if(Math.abs(e.deltaY)>Math.abs(e.deltaX))el.scrollBy({left:e.deltaY,behavior:'smooth'})}
+export default function SelectQuote({onMessage}:{policy?:Policy;onMessage:(message:string)=>void}){
+ const [claimed,setClaimed]=useState(false),[duration,setDuration]=useState('1 hour'),[expanded,setExpanded]=useState(false),[active,setActive]=useState(0);
+ const lock=useRef(0),touchY=useRef<number|null>(null);
+ function step(direction:1|-1){const now=Date.now();if(now<lock.current)return;const next=Math.min(options.length-1,Math.max(0,active+direction));if(next===active)return;lock.current=now+STEP_MS*.75;setActive(next)}
+ const deck=useRef<HTMLDivElement>(null),stepRef=useRef(step);stepRef.current=step;
+ useEffect(()=>{const el=deck.current;if(!el)return;function wheel(e:WheelEvent){if(Math.abs(e.deltaY)<4||Math.abs(e.deltaY)<Math.abs(e.deltaX))return;e.preventDefault();stepRef.current(e.deltaY>0?1:-1)}el.addEventListener('wheel',wheel,{passive:false});return()=>el.removeEventListener('wheel',wheel)},[]);
+ function touchStart(e:React.TouchEvent<HTMLDivElement>){touchY.current=e.touches[0].clientY}
+ function touchMove(e:React.TouchEvent<HTMLDivElement>){if(touchY.current===null)return;const dy=touchY.current-e.touches[0].clientY;if(Math.abs(dy)>28){touchY.current=null;step(dy>0?1:-1)}}
+ function key(e:React.KeyboardEvent<HTMLDivElement>){if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();step(e.key==='ArrowDown'?1:-1)}}
  function shownPrice(price:number){const total=Math.round((claimed?price-1:price)*100);return {pounds:Math.floor(total/100),pence:String(total%100).padStart(2,'0')}}
  return <div className="sq-page">
+  <div className="sq-steps" aria-hidden="true">{Array.from({length:7},(_,i)=><i key={i} className={i<4?`on on${i}`:''}/>)}</div>
   <h1 className="ah-title">Select a quote</h1>
-  <div className="ah-dashes" aria-hidden="true"/>
-  <section className="sq-policy" aria-label="Related policy details">
-   <Plate registration={vehicle?.registration||''}/>
-   <b className="sq-car">{[vehicle?.make,vehicle?.model,vehicle?.variant].filter(Boolean).join(' ').toUpperCase()||'Vehicle unavailable'}</b>
-   <div className="sq-times">
-    <div><small>Start time</small><strong>{clockLabel(policy.startTime)}</strong><span>{dateShort(policy.startDate)}</span></div>
-    <div><small>End time</small><strong>{clockLabel(policy.endTime)}</strong><span>{dateShort(policy.endDate)}</span></div>
-   </div>
-  </section>
-  <div className="sq-peek" aria-hidden="true"><i/><i/></div>
-  <div className="sq-carousel" ref={carousel} onWheel={wheel} tabIndex={0} role="region" aria-label="Quote options">
-   {options.map(option=>{const {pounds,pence}=shownPrice(option.price);return <article className="sq-card" key={option.id}>
+  <div className="sq-deck" ref={deck} onTouchStart={touchStart} onTouchMove={touchMove} onTouchEnd={()=>{touchY.current=null}} onKeyDown={key} tabIndex={0} role="region" aria-label="Quote options">
+   <i className="sq-peek p2" aria-hidden="true"/><i className="sq-peek p1" aria-hidden="true"/>
+   {options.map((option,i)=>{const {pounds,pence}=shownPrice(option.price);const depth=active-i;const state=depth<0?'next':depth===0?'front':depth===1?'back1':depth===2?'back2':'back3';return <article className={`sq-card sq-${state}`} key={option.id} aria-hidden={depth!==0}>
     <div className="sq-card-top"><Image src={option.logo} alt={option.name} width={option.w} height={option.h} unoptimized/><p className="sq-price"><b>£{pounds}</b><span>.{pence}</span></p></div>
     <div className="sq-excess"><span>Compulsory Excess:</span><b>£500</b></div>
-    <button type="button" className="sq-buy" onClick={()=>onMessage('You cannot buy the same policy yet.')}>Buy Now <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="9.4"/><path d="M7.5 12h8.5m-3.5-3.5L16 12l-3.5 3.5"/></svg></button>
+    <button type="button" className="sq-buy" tabIndex={depth===0?0:-1} onClick={()=>onMessage('You cannot buy the same policy yet.')}>Buy Now <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="9.4"/><path d="M7.5 12h8.5m-3.5-3.5L16 12l-3.5 3.5"/></svg></button>
     <p className="sq-caption">Proceed to review details</p>
    </article>})}
   </div>
