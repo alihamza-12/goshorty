@@ -5,11 +5,11 @@ import type {HomeData} from '@/lib/customer/home-data';
 import './select-quote.css';
 
 type Policy=HomeData['policies'][number];
-type QuoteOption={id:string;name:string;logo:string;price:number};
+type QuoteOption={id:string;name:string;logo:string;price:number;w:number;h:number};
 const options:QuoteOption[]=[
- {id:'kgm',name:'KGM',logo:'/account/quote-kgm.png',price:19.51},
- {id:'ageas',name:'Ageas',logo:'/account/quote-ageas.png',price:20.39},
- {id:'somerset',name:'Somerset Bridge',logo:'/account/quote-somerset.png',price:20.35}
+ {id:'kgm',name:'KGM',logo:'/account/quote-kgm.png',price:19.51,w:235,h:91},
+ {id:'ageas',name:'Ageas',logo:'/account/quote-ageas.png',price:20.39,w:233,h:73},
+ {id:'somerset',name:'Somerset Bridge',logo:'/account/quote-somerset.png',price:20.35,w:234,h:43}
 ];
 function clockLabel(value:string|null){if(!value)return '—';const [h,m]=value.split(':').map(Number);if(!Number.isFinite(h)||!Number.isFinite(m))return '—';return `${h%12||12}:${String(m).padStart(2,'0')}${h>=12?'PM':'AM'}`}
 function dateShort(date:string|null){if(!date)return '—';const x=new Date(date);if(Number.isNaN(x.getTime()))return '—';return `${new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',weekday:'short'}).format(x).toUpperCase()} ${String(x.getUTCDate()).padStart(2,'0')}/${String(x.getUTCMonth()+1).padStart(2,'0')}`}
@@ -20,7 +20,7 @@ export default function SelectQuote({policy,onMessage}:{policy:Policy;onMessage:
  const [claimed,setClaimed]=useState(false),[duration,setDuration]=useState('1 hour'),[expanded,setExpanded]=useState(false);
  const carousel=useRef<HTMLDivElement>(null);
  const vehicle=policy.vehicle;
- function wheel(e:React.WheelEvent<HTMLDivElement>){const el=carousel.current;if(!el)return;if(Math.abs(e.deltaY)>Math.abs(e.deltaX))el.scrollLeft+=e.deltaY}
+ function wheel(e:React.WheelEvent<HTMLDivElement>){const el=carousel.current;if(!el)return;if(Math.abs(e.deltaY)>Math.abs(e.deltaX))el.scrollBy({left:e.deltaY,behavior:'smooth'})}
  function shownPrice(price:number){const total=Math.round((claimed?price-1:price)*100);return {pounds:Math.floor(total/100),pence:String(total%100).padStart(2,'0')}}
  return <div className="sq-page">
   <h1 className="ah-title">Select a quote</h1>
@@ -36,7 +36,7 @@ export default function SelectQuote({policy,onMessage}:{policy:Policy;onMessage:
   <div className="sq-peek" aria-hidden="true"><i/><i/></div>
   <div className="sq-carousel" ref={carousel} onWheel={wheel} tabIndex={0} role="region" aria-label="Quote options">
    {options.map(option=>{const {pounds,pence}=shownPrice(option.price);return <article className="sq-card" key={option.id}>
-    <div className="sq-card-top"><Image src={option.logo} alt={option.name} width={264} height={122} unoptimized/><p className="sq-price"><b>£{pounds}</b><span>.{pence}</span></p></div>
+    <div className="sq-card-top"><Image src={option.logo} alt={option.name} width={option.w} height={option.h} unoptimized/><p className="sq-price"><b>£{pounds}</b><span>.{pence}</span></p></div>
     <div className="sq-excess"><span>Compulsory Excess:</span><b>£500</b></div>
     <button type="button" className="sq-buy" onClick={()=>onMessage('You cannot buy the same policy yet.')}>Buy Now <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="12" r="9.4"/><path d="M7.5 12h8.5m-3.5-3.5L16 12l-3.5 3.5"/></svg></button>
     <p className="sq-caption">Proceed to review details</p>

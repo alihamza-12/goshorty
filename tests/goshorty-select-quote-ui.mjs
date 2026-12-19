@@ -37,7 +37,7 @@ try{
  assert(x0>=380,'next option starts off-screen');
  const before=await carousel.evaluate(e=>e.scrollLeft);
  await carousel.dispatchEvent('wheel',{deltaY:400});
- await page.waitForTimeout(300);
+ await page.waitForTimeout(800);
  const after=await carousel.evaluate(e=>e.scrollLeft);
  assert(after>before+80,`wheel scroll moves deck (${before} -> ${after})`);
  const x1=(await nextPrice.boundingBox()).x;

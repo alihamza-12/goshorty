@@ -1,4 +1,5 @@
 .sq-page{padding-bottom:44px;color:#fff}
+.ah-shell:has(.sq-page)>.ah-background{top:90px;height:calc(100dvh + 90px)}
 .sq-policy{display:flex;flex-direction:column;gap:12px;margin-bottom:22px}
 .sq-car{font:700 15px/1.4 AH-Poppins,Arial;letter-spacing:.02em;color:#e9eaf2}
 .sq-times{display:flex;gap:12px}
@@ -6,24 +7,24 @@
 .sq-times small{font-size:12px;color:#9a9cb4}
 .sq-times strong{font:700 20px Georgia,serif;color:#fff}
 .sq-times span{font-size:12px;color:#9a9cb4}
-.sq-peek{display:grid;gap:6px;margin:0 24px}
-.sq-peek i{display:block;height:24px;background:#fff;border-radius:14px}
-.sq-peek i:first-child{margin:0 34px}
-.sq-peek i:last-child{margin:0 16px}
-.sq-carousel{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.sq-peek{display:grid;gap:2px;margin:0 3px}
+.sq-peek i{display:block;height:24px;background:#fff;border-radius:16px}
+.sq-peek i:first-child{margin:0 26px}
+.sq-peek i:last-child{margin:0 13px}
+.sq-carousel{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin-top:2px}
 .sq-carousel::-webkit-scrollbar{display:none}
 .sq-carousel:focus-visible{outline:3px solid #6ee9a0;outline-offset:4px}
-.sq-card{flex:0 0 auto;box-sizing:border-box;width:calc(100% - 44px);margin:0 22px;scroll-snap-align:center;background:#fff;color:#171925;border-radius:24px;padding:26px 22px 20px;box-shadow:0 10px 24px #0003;display:flex;flex-direction:column}
+.sq-card{flex:0 0 auto;box-sizing:border-box;width:calc(100% - 6px);margin:0 3px;scroll-snap-align:center;background:#fff;color:#171925;border-radius:18px;padding:24px 16px 18px;box-shadow:0 14px 30px rgba(0,0,0,.34);display:flex;flex-direction:column}
 .sq-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.sq-card-top img{width:auto;height:auto;max-height:52px;max-width:52%;object-fit:contain;object-position:left center}
+.sq-card-top img{width:auto;height:auto;max-height:70px;max-width:56%;object-fit:contain;object-position:left center}
 .sq-price{margin:0;display:flex;align-items:baseline;font-family:Georgia,serif;font-weight:700;color:#171925;white-space:nowrap}
-.sq-price b{font-size:38px;line-height:1}
-.sq-price span{font-size:23px}
-.sq-excess{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:18px 0 16px;font-size:15px;color:#55576a}
+.sq-price b{font-size:46px;line-height:1}
+.sq-price span{font-size:27px}
+.sq-excess{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:26px 0 16px;font-size:15px;color:#55576a}
 .sq-excess b{font:700 18px Georgia,serif;color:#171925}
-.sq-buy{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;border:0;border-radius:30px;background:#6ee9a0;color:#17231d;font:700 19px Georgia,serif;cursor:pointer}
+.sq-buy{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border:0;border-radius:30px;background:#6ee9a0;color:#17231d;font:700 20px Georgia,serif;cursor:pointer}
 .sq-buy svg{width:26px;height:26px;flex:none}
-.sq-caption{margin:14px 0 0;text-align:center;font:700 13px AH-Poppins,Arial;color:#171925}
+.sq-caption{margin:14px 0 0;text-align:center;font:700 15px AH-Poppins,Arial;color:#171925}
 .sq-rewards-title{display:flex;align-items:center;gap:9px;font:700 24px Georgia,serif;margin:26px 0 12px;color:#fff}
 .sq-help{display:grid;place-items:center;width:20px;height:20px;border:1.6px solid #fff;border-radius:50%;font:700 12px AH-Poppins,Arial}
 .sq-reward{display:flex;align-items:center;gap:12px;background:#fff;border-radius:40px;padding:8px 8px 8px 14px;box-shadow:0 8px 18px #0003}
@@ -48,4 +49,4 @@
 .sq-chips button{flex:1;min-width:0;border:1px solid #d9d9e2;border-radius:30px;background:#fff;color:#171925;padding:13px 6px;font:15px AH-Poppins,Arial;cursor:pointer}
 .sq-chips button.selected{background:#171925;color:#fff;border-color:#171925}
 .sq-disclaimer{color:#c7c8d4;font-size:16px;line-height:1.5;margin:26px 0 0}
-@media(max-width:340px){.sq-price b{font-size:33px}.sq-price span{font-size:20px}.sq-card{padding:22px 16px 18px}.sq-chips button{font-size:14px}.sq-times strong{font-size:17px}.sq-rewards-title{font-size:21px}}
+@media(max-width:340px){.sq-peek i:first-child{margin:0 20px}.sq-peek i:last-child{margin:0 10px}.sq-price b{font-size:38px}.sq-price span{font-size:22px}.sq-card{padding:20px 16px 16px}.sq-chips button{font-size:14px}.sq-times strong{font-size:17px}.sq-rewards-title{font-size:21px}}
