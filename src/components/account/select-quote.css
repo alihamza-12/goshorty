@@ -1,0 +1,51 @@
+.sq-page{padding-bottom:44px;color:#fff}
+.sq-policy{display:flex;flex-direction:column;gap:12px;margin-bottom:22px}
+.sq-car{font:700 15px/1.4 AH-Poppins,Arial;letter-spacing:.02em;color:#e9eaf2}
+.sq-times{display:flex;gap:12px}
+.sq-times>div{flex:1;min-width:0;background:#2e304b;border-radius:16px;padding:12px 14px;display:grid;gap:3px;box-shadow:0 6px 14px #0003}
+.sq-times small{font-size:12px;color:#9a9cb4}
+.sq-times strong{font:700 20px Georgia,serif;color:#fff}
+.sq-times span{font-size:12px;color:#9a9cb4}
+.sq-peek{display:grid;gap:6px;margin:0 24px}
+.sq-peek i{display:block;height:24px;background:#fff;border-radius:14px}
+.sq-peek i:first-child{margin:0 34px}
+.sq-peek i:last-child{margin:0 16px}
+.sq-carousel{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.sq-carousel::-webkit-scrollbar{display:none}
+.sq-carousel:focus-visible{outline:3px solid #6ee9a0;outline-offset:4px}
+.sq-card{flex:0 0 auto;box-sizing:border-box;width:calc(100% - 44px);margin:0 22px;scroll-snap-align:center;background:#fff;color:#171925;border-radius:24px;padding:26px 22px 20px;box-shadow:0 10px 24px #0003;display:flex;flex-direction:column}
+.sq-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sq-card-top img{width:auto;height:auto;max-height:52px;max-width:52%;object-fit:contain;object-position:left center}
+.sq-price{margin:0;display:flex;align-items:baseline;font-family:Georgia,serif;font-weight:700;color:#171925;white-space:nowrap}
+.sq-price b{font-size:38px;line-height:1}
+.sq-price span{font-size:23px}
+.sq-excess{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:18px 0 16px;font-size:15px;color:#55576a}
+.sq-excess b{font:700 18px Georgia,serif;color:#171925}
+.sq-buy{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;border:0;border-radius:30px;background:#6ee9a0;color:#17231d;font:700 19px Georgia,serif;cursor:pointer}
+.sq-buy svg{width:26px;height:26px;flex:none}
+.sq-caption{margin:14px 0 0;text-align:center;font:700 13px AH-Poppins,Arial;color:#171925}
+.sq-rewards-title{display:flex;align-items:center;gap:9px;font:700 24px Georgia,serif;margin:26px 0 12px;color:#fff}
+.sq-help{display:grid;place-items:center;width:20px;height:20px;border:1.6px solid #fff;border-radius:50%;font:700 12px AH-Poppins,Arial}
+.sq-reward{display:flex;align-items:center;gap:12px;background:#fff;border-radius:40px;padding:8px 8px 8px 14px;box-shadow:0 8px 18px #0003}
+.sq-ticket{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;padding:3px;box-sizing:border-box;background:conic-gradient(from 200deg,#8b5cf6,#3b82f6,#8b5cf6)}
+.sq-ticket i{width:100%;height:100%;border-radius:50%;background:#171925;display:grid;place-items:center;color:#fff}
+.sq-ticket svg{width:24px;height:24px}
+.sq-reward>div{flex:1;min-width:0;display:grid;gap:2px}
+.sq-reward b{font:700 17px AH-Poppins,Arial;color:#171925}
+.sq-reward small{font-size:14px;color:#6a6c7e}
+.sq-claim{flex:none;border:0;border-radius:30px;background:#171925;color:#fff;padding:14px 30px;font:16px AH-Poppins,Arial;cursor:pointer}
+.sq-claim:disabled{background:#e5e5eb;color:#77798d;cursor:default}
+.sq-duration{background:#fff;color:#171925;border-radius:24px;margin-top:24px;box-shadow:0 8px 18px #0003}
+.sq-duration-head{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;border:0;background:none;padding:22px;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.sq-duration-head span{display:grid;gap:6px}
+.sq-duration-head b{font:700 21px Georgia,serif}
+.sq-duration-head small{font-size:16px;color:#4a4c5e}
+.sq-duration-head svg{width:24px;height:24px;flex:none;transition:transform .2s}
+.sq-duration.expanded .sq-duration-head svg{transform:rotate(180deg)}
+.sq-duration-body{display:grid;gap:16px;padding:0 22px 22px}
+.sq-immediate{justify-self:start;border:1px solid #d5d5dd;border-radius:30px;background:#fff;color:#44465a;padding:9px 20px;font:14px AH-Poppins,Arial;cursor:default}
+.sq-chips{display:flex;gap:10px}
+.sq-chips button{flex:1;min-width:0;border:1px solid #d9d9e2;border-radius:30px;background:#fff;color:#171925;padding:13px 6px;font:15px AH-Poppins,Arial;cursor:pointer}
+.sq-chips button.selected{background:#171925;color:#fff;border-color:#171925}
+.sq-disclaimer{color:#c7c8d4;font-size:16px;line-height:1.5;margin:26px 0 0}
+@media(max-width:340px){.sq-price b{font-size:33px}.sq-price span{font-size:20px}.sq-card{padding:22px 16px 18px}.sq-chips button{font-size:14px}.sq-times strong{font-size:17px}.sq-rewards-title{font-size:21px}}
