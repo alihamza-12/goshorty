@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Vendored PDF.js worker is a generated browser asset, not project source.
+    "public/pdfjs/**",
   ]),
 ]);
 
