@@ -4,7 +4,7 @@ import bcrypt from "bcryptjs";
 import { ObjectId, type Db } from "mongodb";
 
 export const COOKIE_NAME = "goshorty_session";
-export const SESSION_SECONDS = 8 * 60 * 60;
+export const SESSION_SECONDS = 7 * 24 * 60 * 60;
 const WINDOW_MS = 15 * 60 * 1000;
 const MAX_ATTEMPTS = 8;
 const DUMMY_HASH = "$2b$10$De1Pr9uXZri/bSFUdivTr.Om0O58VZWojaa3JozBgKWuO88ufha9a";
