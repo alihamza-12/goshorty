@@ -10,6 +10,7 @@ import GoShare from './goshare/GoShare';
 import AccountMenu from './menu/AccountMenu';
 import SelectQuote from './SelectQuote';
 import SupportingDocument from './SupportingDocument';
+import PolicyPdfViewer from './PolicyPdfViewer';
 import {useLocalLoyalty} from './loyalty-storage';
 import {useAccountSession,useNavigationRouter} from '@/components/AppNavigation';
 import {customerFetch,notifySessionLost} from '@/lib/auth/customer-client';
@@ -68,11 +69,22 @@ function PolicyCard({policy,now,logo,style='active',onSelect,onAction,onShare,on
 const PD_INSURERS:Record<string,{src:string;w:number;h:number}>={'kgm':{src:'/account/quote-kgm.png',w:235,h:91},'ageas':{src:'/account/quote-ageas.png',w:233,h:73},'somerset bridge':{src:'/account/quote-somerset.png',w:234,h:43}};
 function PolicyDetails({policy,initial,holder,logo,now,onBack,onLogIncident}:{policy:Policy;initial:'documents'|'info';holder:string;logo?:string;now:number;onBack:()=>void;onLogIncident:()=>void}){
  const [supportingDocument,setSupportingDocument]=useState<'policy-wording'|'terms-of-business'|null>(null);
+ const [activePdf,setActivePdf]=useState<{kind:'certificate'|'schedule'|'statement';title:string}|null>(null);
  const [front,setFront]=useState<'documents'|'info'>('documents'),[swapped,setSwapped]=useState(false),[tick,setTick]=useState(()=>new Date());
  const stack=useRef<HTMLDivElement>(null),swapLock=useRef(0);
  const viewedKey=`goshorty:viewed-documents:${policy.id}`,[viewed,setViewed]=useState<string[]>([]);
- useEffect(()=>{try{const raw=window.localStorage.getItem(viewedKey),list=raw?JSON.parse(raw):[];setViewed(Array.isArray(list)?list.filter((x:unknown)=>typeof x==='string'):[])}catch{setViewed([])}},[viewedKey]);
- function openDocument(name:string){setViewed(current=>{if(current.includes(name))return current;const next=[...current,name];try{window.localStorage.setItem(viewedKey,JSON.stringify(next))}catch{}return next})}
+ useEffect(()=>{const id=window.setTimeout(()=>{try{const raw=window.localStorage.getItem(viewedKey),list=raw?JSON.parse(raw):[];setViewed(Array.isArray(list)?list.filter((x:unknown)=>typeof x==='string'):[])}catch{setViewed([])}},0);return()=>window.clearTimeout(id)},[viewedKey]);
+ function openDocument(name:string){
+  const docs:Record<string,{kind:'certificate'|'schedule'|'statement';title:string}>={
+   'Certificate of insurance':{kind:'certificate',title:'Certificate of insurance'},
+   'Policy schedule':{kind:'schedule',title:'Policy schedule'},
+   'Statement of fact':{kind:'statement',title:'Statement of fact'},
+  };
+  const selected=docs[name];
+  if(!selected)return;
+  setActivePdf(selected);
+  setViewed(current=>{if(current.includes(name))return current;const next=[...current,name];try{window.localStorage.setItem(viewedKey,JSON.stringify(next))}catch{}return next});
+ }
  const supporting=useRef<HTMLHeadingElement>(null);
  useEffect(()=>{const id=window.setInterval(()=>setTick(new Date()),1000);return()=>window.clearInterval(id)},[]);
  useEffect(()=>{if(initial!=='info')return;const id=window.requestAnimationFrame(()=>{const el=supporting.current;if(el)window.scrollTo(0,Math.max(0,el.getBoundingClientRect().top+window.scrollY-345))});return()=>window.cancelAnimationFrame(id)},[initial]);
@@ -126,6 +138,7 @@ function PolicyDetails({policy,initial,holder,logo,now,onBack,onLogIncident}:{po
   </div>
   <button type="button" className="pd-incident" onClick={onLogIncident}>Log Incident</button>
   {supportingDocument&&<SupportingDocument kind={supportingDocument} onBack={()=>setSupportingDocument(null)}/>}
+  {activePdf&&<PolicyPdfViewer key={`${policy.id}:${activePdf.kind}`} policyId={policy.id} kind={activePdf.kind} title={activePdf.title} onBack={()=>setActivePdf(null)}/>}
  </div>
 }
 function Calendar({value,onClose,onApply}:{value:string;onClose:()=>void;onApply:(value:string)=>void}){
