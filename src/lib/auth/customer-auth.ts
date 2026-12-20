@@ -118,7 +118,7 @@ export async function revokeCustomerSession(db: Db, token: string): Promise<void
 }
 
 // ---- "Have an existing Quote or Policy?" retrieval sign-in -------------------------------
-export type RetrieveInput = { surname: string; dateOfBirth: string; postcode: string; email: string | null; reference: string | null };
+export type RetrieveInput = { surname: string | null; dateOfBirth: string | null; postcode: string | null; email: string | null; reference: string | null };
 type RetrieveCustomer = Customer & { firstName?: string; lastName?: string; dateOfBirth?: Date | string | null; address?: { postcode?: string } };
 const squash = (value: unknown) => typeof value === "string" ? value.trim().toLowerCase().replace(/\s+/g, " ") : "";
 const compactCode = (value: unknown) => typeof value === "string" ? value.toUpperCase().replace(/[^A-Z0-9]/g, "") : "";
@@ -133,16 +133,17 @@ function storedBirthDate(value: unknown): string {
 export function parseRetrieveInput(body: unknown): RetrieveInput | null {
   const input = body && typeof body === "object" && !Array.isArray(body) ? body as Record<string, unknown> : null;
   if (!input) return null;
-  const surname = typeof input.surname === "string" ? input.surname.trim() : "";
-  const dateOfBirth = typeof input.dateOfBirth === "string" ? input.dateOfBirth.trim() : "";
-  const postcode = typeof input.postcode === "string" ? input.postcode.trim() : "";
-  const emailRaw = typeof input.email === "string" ? input.email.trim() : "";
-  const referenceRaw = typeof input.reference === "string" ? input.reference.trim() : "";
+  const text = (value: unknown) => typeof value === "string" ? value.trim() : "";
+  const surname = text(input.surname), dateOfBirth = text(input.dateOfBirth), postcode = text(input.postcode), emailRaw = text(input.email), referenceRaw = text(input.reference);
   const email = emailRaw ? normalizeEmail(emailRaw) : null;
   const reference = referenceRaw && referenceRaw.length <= 40 && /^[A-Za-z0-9][A-Za-z0-9 -]{3,}$/.test(referenceRaw) ? referenceRaw : null;
-  if (!surname || surname.length > 100 || !/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth) || !postcode || postcode.length > 10) return null;
   if ((emailRaw && !email) || (referenceRaw && !reference) || (!email && !reference)) return null;
-  return { surname, dateOfBirth, postcode, email, reference };
+  if (surname.length > 100 || postcode.length > 10 || (dateOfBirth && !/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth))) return null;
+  // A quote reference on its own is enough. An email must always come with surname, date of birth and postcode.
+  const allDetails = !!(surname && dateOfBirth && postcode), anyDetail = !!(surname || dateOfBirth || postcode);
+  if ((email || anyDetail) && !allDetails) return null;
+  return { surname: surname || null, dateOfBirth: dateOfBirth || null, postcode: postcode || null, email, reference };
+
 }
 export async function retrieveCustomer(db: Db, input: RetrieveInput, secret: string, now = new Date(), previousToken?: string): Promise<LoginResult> {
   await ensureAuthIndexes(db);
@@ -164,15 +165,17 @@ export async function retrieveCustomer(db: Db, input: RetrieveInput, secret: str
   if (!user) { if (process.env.NODE_ENV !== "production") console.warn("[goshorty-auth] retrieve: no active customer found for that email/reference"); return { kind: "invalid" }; }
   const expiration = user.expiresAt == null ? null : new Date(user.expiresAt);
   if (user.status !== "Active" || (expiration !== null && (Number.isNaN(expiration.getTime()) || expiration <= now))) return { kind: "invalid" };
-  const names = squash(user.fullName).split(" ").filter(Boolean);
-  // Accept the stored last name, or any name part saved on the profile (customers often type their first or full name here).
-  const surnames = new Set([squash(user.lastName), squash(user.firstName), squash(user.fullName), names.slice(1).join(" "), ...names].filter(Boolean));
-  const dob = storedBirthDate(user.dateOfBirth);
-  const postcode = compactCode(user.address?.postcode);
-  const mismatched = [!surnames.has(squash(input.surname)) && "surname", (!dob || dob !== input.dateOfBirth) && "dateOfBirth", (!postcode || postcode !== compactCode(input.postcode)) && "postcode"].filter(Boolean);
-  if (mismatched.length) {
-    if (process.env.NODE_ENV !== "production") console.warn(`[goshorty-auth] retrieve: customer found but these details did not match the saved profile: ${mismatched.join(", ")}`);
-    return { kind: "invalid" };
+  if (input.surname && input.dateOfBirth && input.postcode) {
+    const names = squash(user.fullName).split(" ").filter(Boolean);
+    // Accept the stored last name, or any name part saved on the profile (customers often type their first or full name here).
+    const surnames = new Set([squash(user.lastName), squash(user.firstName), squash(user.fullName), names.slice(1).join(" "), ...names].filter(Boolean));
+    const dob = storedBirthDate(user.dateOfBirth);
+    const postcode = compactCode(user.address?.postcode);
+    const mismatched = [!surnames.has(squash(input.surname)) && "surname", (!dob || dob !== input.dateOfBirth) && "dateOfBirth", (!postcode || postcode !== compactCode(input.postcode)) && "postcode"].filter(Boolean);
+    if (mismatched.length) {
+      if (process.env.NODE_ENV !== "production") console.warn(`[goshorty-auth] retrieve: customer found but these details did not match the saved profile: ${mismatched.join(", ")}`);
+      return { kind: "invalid" };
+    }
   }
   const token = randomBytes(32).toString("base64url");
   const session: Session = { _id: tokenHash(token), userId: user._id, passwordVersion: tokenHash(user.password), authVersion: user.authVersion || 0, createdAt: now, expiresAt: new Date(now.getTime() + SESSION_SECONDS * 1000) };
