@@ -83,8 +83,9 @@
 .pd-docs em.is-new{background:#ead7ff;color:#7b2fd1}
 
 /* Dynamic GoShorty policy PDFs: a focused mobile document screen with native PDF scroll/zoom. */
-.policy-pdf-screen{position:fixed;z-index:60;inset:0;width:min(100%,430px);height:100dvh;margin:0 auto;display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden;background:#1b1d2b;color:#fff;padding:calc(22px + env(safe-area-inset-top)) 18px calc(12px + env(safe-area-inset-bottom));font:14px AH-Poppins,Arial,sans-serif}
-.policy-pdf-header{flex:none;padding-bottom:18px;background:#1b1d2b}
+.policy-pdf-screen{position:fixed;z-index:60;inset:0;width:min(100%,430px);height:100dvh;margin:0 auto;display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden;isolation:isolate;background:#1b1d2b;color:#fff;padding:calc(22px + env(safe-area-inset-top)) 18px calc(12px + env(safe-area-inset-bottom));font:14px AH-Poppins,Arial,sans-serif}
+.policy-pdf-background{position:absolute;z-index:0;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;height:100dvh;pointer-events:none}
+.policy-pdf-header{position:relative;z-index:1;flex:none;padding-bottom:18px;background:transparent}
 .policy-pdf-back{width:56px;height:56px;border:0;border-radius:50%;background:#fff;color:#141620;font:36px/1 Arial,sans-serif;display:grid;place-items:center;margin:10px 0 24px;cursor:pointer}
 .policy-pdf-title-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .policy-pdf-title-row h1{min-width:0;margin:0;font:700 clamp(25px,7vw,38px)/1.1 Georgia,serif;letter-spacing:-.7px}
@@ -93,10 +94,11 @@
 .policy-pdf-share:disabled{opacity:.65}
 .policy-pdf-dashes{display:flex;gap:9px;height:5px;margin-top:20px;overflow:hidden}
 .policy-pdf-dashes i{width:38px;height:4px;flex:none;border-radius:2px;background:linear-gradient(90deg,#61e9b0,#438cf1 58%,#ce46f5);transform:skewX(-28deg)}
-.policy-pdf-frame-wrap{position:relative;flex:1;min-height:0;border-radius:18px;background:#fff;overflow:auto;overscroll-behavior:contain;box-shadow:0 8px 24px #0004;touch-action:pan-x pan-y;scrollbar-width:none}
+.policy-pdf-frame-wrap{position:relative;z-index:1;flex:1;min-height:0;border-radius:18px;background:#fff;overflow:auto;overscroll-behavior:contain;box-shadow:0 8px 24px #0004;touch-action:pan-x pan-y;scrollbar-width:none}
+.policy-pdf-frame-wrap.is-rendering{visibility:hidden}
+.policy-pdf-loader-shade{position:absolute;z-index:5;inset:0;background:rgba(27,29,43,.78);pointer-events:auto}
 .policy-pdf-frame-wrap::-webkit-scrollbar{display:none}
 .policy-pdf-page{flex:none;width:calc(100% - 20px);margin:0 10px 10px;background:#fff;box-shadow:0 3px 7px #0002}
 .policy-pdf-page canvas{display:block;max-width:none;height:auto;background:#fff}
 .policy-pdf-error{flex:none;margin:0 0 10px;padding:10px 12px;border-radius:10px;background:#3d2530;color:#ffdce4;font-size:12px}
 @media(max-width:360px){.policy-pdf-screen{padding-left:13px;padding-right:13px}.policy-pdf-title-row h1{font-size:27px}.policy-pdf-back{margin-bottom:20px}}
-.policy-pdf-loading{position:absolute;inset:0;z-index:1;display:grid;place-items:center;margin:0;background:#fff;color:#1b1d2b;font:15px AH-Poppins,Arial,sans-serif}
