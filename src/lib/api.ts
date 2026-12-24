@@ -1,12 +1,12 @@
 /**
- * GoShorty API client — mirrors the cuvva frontend httpClient.
+ * GoShorty API client.
  *
- * Backend base URL comes from NEXT_PUBLIC_API_BASE_URL
- * (defaults to the Express backend on http://localhost:3000).
+ * The current Next.js API is same-origin, so the safe default is an empty base
+ * URL. NEXT_PUBLIC_API_BASE_URL is only for a deliberately configured external
+ * browser-facing API; anything prefixed NEXT_PUBLIC_ is visible to customers.
  */
-export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:3000";
-
+const configuredBase = process.env.NEXT_PUBLIC_API_BASE_URL?.trim();
+export const API_BASE_URL = configuredBase ? configuredBase.replace(/\/$/, "") : "";
 export const API_URL = `${API_BASE_URL}/api`;
 
 type ApiOptions = RequestInit & { json?: unknown };
